@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BetLab · The ranked ladder for sports bettors</title>
-<meta name="description" content="BetLab pulls every bet straight from your sportsbook, grades it against the odds you took, and turns it into a rank you can't fake. Free at launch. Get early access.">
+<title>BetLab · Free sports picks, a real rank</title>
+<meta name="description" content="Pick real games at real odds and climb a ladder from Bronze to GOAT. Duels, badges that level up, sport ladders. Free, no money, no sportsbook needed. Get early access.">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="BetLab · Prove you can pick.">
-<meta property="og:description" content="The ranked ladder for sports bettors. Synced from your sportsbook, graded on the odds, no dollar amounts. Get early access.">
+<meta property="og:description" content="Pick real games at real odds and climb from Bronze to GOAT. Free, no money, no sportsbook needed.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://betlab.us/">
 <meta property="og:site_name" content="BetLab">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="BetLab logo, the line Prove you can pick, and the GOAT rank badge">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BetLab · Prove you can pick.">
-<meta name="twitter:description" content="The ranked ladder for sports bettors. Synced from your sportsbook, graded on the odds, no dollar amounts.">
+<meta name="twitter:description" content="Pick real games at real odds and climb from Bronze to GOAT. Free, no money, no sportsbook needed.">
 <meta name="twitter:image" content="https://betlab.us/og.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -62,10 +62,10 @@
     <span class="wordmark">BET<span class="gold">LAB</span></span>
   </a>
   <nav class="nav" aria-label="Page">
-    <a href="#tiers">The ladder</a>
-    <a href="#how">How it works</a>
-    <a href="#features">Features</a>
-    <a href="#faq">FAQ</a>
+    <a class="nav-link" href="#tiers">The ladder</a>
+    <a class="nav-link" href="#how">How it works</a>
+    <a class="nav-link" href="#inside">Inside the app</a>
+    <a class="nav-link" href="#faq">FAQ</a>
     <a class="btn" href="#join">Get early access</a>
   </nav>
 </header>
@@ -73,10 +73,15 @@
 
 <main>
 <section class="wrap hero">
+  <div class="hero-art">
+    <div class="living hero-badge" data-tier="gold" data-progress="0.8" role="img" aria-label="Gold rank badge, most of the way to Platinum">
+      <img src="/badges/gold.webp" alt="" width="512" height="512">
+    </div>
+  </div>
   <div class="hero-copy">
-    <div class="eyebrow">The ranked ladder for sports bettors</div>
+    <div class="eyebrow">Free picks · Real odds · Real rank</div>
     <h1>Prove you can <span class="gold">pick.</span></h1>
-    <p class="lede">Anyone can post one winning slip. BetLab pulls every bet straight from your sportsbook, grades it against the odds you took, and turns it into a rank you can't fake.</p>
+    <p class="lede">Pick real games at real odds. Every win climbs you up a ladder from Bronze to GOAT, and the odds decide how far. No money, and no sportsbook needed.</p>
     <form class="signup" data-source="hero" novalidate>
       <label for="email-hero">Your email</label>
       <div class="signup-row">
@@ -88,31 +93,9 @@
     </form>
     <div class="signup-done" role="status" hidden>
       <strong>You're on the list.</strong>
-      <span>We'll email you when Season 1 opens.</span>
+      <span>We'll email you the moment BetLab launches.</span>
     </div>
-    <p class="fine">Free at launch. 21+. We only email you about the BetLab launch, and you can unsubscribe any time. <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
-  </div>
-
-  <div class="hero-art">
-    <div class="hero-stage">
-      <div class="phone" role="img" aria-label="Sample of the BetLab Verified ladder">
-        <div class="phone-top"><svg aria-hidden="true"><use href="#logo-small"/></svg><span class="wordmark">BET<span class="gold">LAB</span></span></div>
-        <div class="phone-title"><b>Ladder</b><span>Season 1</span></div>
-        <div class="tabs"><span class="on">Verified</span><span>Pick'em</span><span>Biggest hits</span></div>
-        <ul class="rows">
-          <li><span class="rk">1</span><img src="/badges/goat.webp" alt="" width="34" height="34"><span class="who"><b>ParlayPapi</b><i>152-92</i></span><span class="rp">1742</span></li>
-          <li><span class="rk">2</span><img src="/badges/goat.webp" alt="" width="34" height="34"><span class="who"><b>ColdHandLuke</b><i>124-83</i></span><span class="rp">1655</span></li>
-          <li><span class="rk">3</span><img src="/badges/legend.webp" alt="" width="34" height="34"><span class="who"><b>UnderdogMia</b><i>112-81</i></span><span class="rp">1560</span></li>
-          <li><span class="rk">4</span><img src="/badges/legend.webp" alt="" width="34" height="34"><span class="who"><b>FadeThePublic</b><i>101-76</i></span><span class="rp">1510</span></li>
-          <li><span class="rk">5</span><img src="/badges/sharp.webp" alt="" width="34" height="34"><span class="who"><b>ChalkEater</b><i>98-80</i></span><span class="rp">1471</span></li>
-          <li><span class="rk">6</span><img src="/badges/sharp.webp" alt="" width="34" height="34"><span class="who"><b>LateSteam</b><i>87-71</i></span><span class="rp">1440</span></li>
-          <li><span class="rk">7</span><img src="/badges/diamond.webp" alt="" width="34" height="34"><span class="who"><b>BackdoorCover</b><i>75-66</i></span><span class="rp">1352</span></li>
-        </ul>
-        <div class="you"><div class="you-in"><span class="rk">212</span><img src="/badges/gold.webp" alt="" width="34" height="34"><span class="who"><b>You</b><i>50 RP to Platinum</i></span><span class="rp">1070</span></div></div>
-      </div>
-      <img class="hero-badge" src="/badges/legend.webp" alt="Legend rank badge" width="400" height="400">
-    </div>
-    <p class="caption">Sample ladder shown. Real standings go live with Season 1.</p>
+    <p class="fine">Free. 21+. We only email you about the BetLab launch, and you can unsubscribe any time. <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
   </div>
 </section>
 
@@ -122,12 +105,12 @@
       <div class="climb-copy">
         <div class="eyebrow">The climb</div>
         <div class="climb-lines">
-          <div class="climb-line"><h2 class="climb-tier t-bronze">Bronze</h2><p>Everyone starts here.</p></div>
-          <div class="climb-line"><h2 class="climb-tier t-silver">Silver</h2><p>Wins pay by the odds. A loss costs half.</p></div>
-          <div class="climb-line"><h2 class="climb-tier t-gold">Gold</h2><p>The top of the free climb. From here, every loss costs full.</p></div>
-          <div class="climb-line"><h2 class="climb-tier t-platinum">Platinum</h2><p>Verified only. Earned with real bets from your sportsbook.</p></div>
+          <div class="climb-line"><h2 class="climb-tier t-bronze">Bronze</h2><p>Everyone starts here. Your first ten ranked picks count extra, so you find your level fast.</p></div>
+          <div class="climb-line"><h2 class="climb-tier t-silver">Silver</h2><p>Wins pay by the odds. Below Gold a loss costs half, and a tier you earn is yours to keep.</p></div>
+          <div class="climb-line"><h2 class="climb-tier t-gold">Gold</h2><p>From here every loss costs full. This is where skill takes over.</p></div>
+          <div class="climb-line"><h2 class="climb-tier t-platinum">Platinum</h2><p>Being right isn't enough. You have to be right more often than the odds expect.</p></div>
           <div class="climb-line"><h2 class="climb-tier t-diamond">Diamond</h2><p>Fewer players at every step.</p></div>
-          <div class="climb-line"><h2 class="climb-tier t-sharp">Sharp</h2><p>The highest a unicorn parlay can carry you.</p></div>
+          <div class="climb-line"><h2 class="climb-tier t-sharp">Sharp</h2><p>Each result moves you less. Harder to climb, harder to fall.</p></div>
           <div class="climb-line"><h2 class="climb-tier t-legend">Legend</h2><p>Stop playing and it fades. This one has to be defended.</p></div>
           <div class="climb-line"><h2 class="climb-tier t-goat">GOAT</h2><p>Ten players. That's it.</p></div>
         </div>
@@ -155,21 +138,20 @@
       <h2 class="h2">Everyone starts in Bronze. Ten players hold GOAT.</h2>
     </div>
     <ul class="tiers">
-      <li><img src="/badges/bronze.webp" alt="Bronze badge" width="150" height="150" loading="lazy"><span class="t-bronze">Bronze</span></li>
-      <li><img src="/badges/silver.webp" alt="Silver badge" width="150" height="150" loading="lazy"><span class="t-silver">Silver</span></li>
-      <li><img src="/badges/gold.webp" alt="Gold badge" width="150" height="150" loading="lazy"><span class="t-gold">Gold</span></li>
-      <li><img src="/badges/platinum.webp" alt="Platinum badge" width="150" height="150" loading="lazy"><span class="t-platinum">Platinum</span></li>
-      <li><img src="/badges/diamond.webp" alt="Diamond badge" width="150" height="150" loading="lazy"><span class="t-diamond">Diamond</span></li>
-      <li><img src="/badges/sharp.webp" alt="Sharp badge" width="150" height="150" loading="lazy"><span class="t-sharp">Sharp</span></li>
-      <li><img src="/badges/legend.webp" alt="Legend badge" width="150" height="150" loading="lazy"><span class="t-legend">Legend</span></li>
-      <li><img src="/badges/goat.webp" alt="GOAT badge" width="150" height="150" loading="lazy"><span class="t-goat">GOAT</span></li>
+      <li><img src="/badges/bronze.webp" alt="" width="150" height="150" loading="lazy"><span class="t-bronze">Bronze</span></li>
+      <li><img src="/badges/silver.webp" alt="" width="150" height="150" loading="lazy"><span class="t-silver">Silver</span></li>
+      <li><img src="/badges/gold.webp" alt="" width="150" height="150" loading="lazy"><span class="t-gold">Gold</span></li>
+      <li><img src="/badges/platinum.webp" alt="" width="150" height="150" loading="lazy"><span class="t-platinum">Platinum</span></li>
+      <li><img src="/badges/diamond.webp" alt="" width="150" height="150" loading="lazy"><span class="t-diamond">Diamond</span></li>
+      <li><img src="/badges/sharp.webp" alt="" width="150" height="150" loading="lazy"><span class="t-sharp">Sharp</span></li>
+      <li><img src="/badges/legend.webp" alt="" width="150" height="150" loading="lazy"><span class="t-legend">Legend</span></li>
+      <li><img src="/badges/goat.webp" alt="" width="150" height="150" loading="lazy"><span class="t-goat">GOAT</span></li>
     </ul>
     <div class="two">
-      <p><strong>Bronze to Gold is the climb.</strong> Free for everyone with Pick'em. Wins pay by the odds, a loss costs half, and a tier you earn is yours for the season.</p>
-      <p><strong>Platinum and up is pure skill.</strong> Those tiers are earned only on the Verified ladder, with bets synced from your sportsbook.</p>
+      <p><strong>Bronze to Gold is forgiving.</strong> Wins pay by the odds, a loss costs half, and a tier you earn is yours for the season.</p>
+      <p><strong>Gold and up is pure skill.</strong> Every loss costs full, and Legend and GOAT fade if you stop playing.</p>
     </div>
   </div>
-
   </div>
 </section>
 
@@ -177,91 +159,127 @@
   <div class="wrap section">
     <div class="head">
       <div class="eyebrow">How it works</div>
-      <h2 class="h2">Three steps to a rank.</h2>
+      <h2 class="h2">Pick. Rank. Climb.</h2>
     </div>
-    <ol class="steps">
-      <li><span class="n">01</span><h3 class="h3">Start free with Pick'em</h3><p class="soft">No sportsbook needed. Make up to five rated picks a day against real lines and climb from Bronze as far as Gold.</p></li>
-      <li><span class="n">02</span><h3 class="h3">Link your sportsbook</h3><p class="soft">Connect it once and your slips import on their own. Nobody types in a bet by hand, so nobody can invent a record.</p></li>
-      <li><span class="n">03</span><h3 class="h3">Climb the Verified ladder</h3><p class="soft">Rank up to five bets a day. Each one is graded against the odds you took, so picking well moves you up and betting more doesn't.</p></li>
-    </ol>
+    <div class="how">
+      <ol class="steps">
+        <li><span class="n">01</span><h3 class="h3">Pick from the board</h3><p class="soft">Real games at real odds: winners, spreads, totals, player props and parlays. All free, all in the app.</p></li>
+        <li>
+          <span class="n">02</span><h3 class="h3">Rank five a day</h3><p class="soft">Five picks a day move your rating, scored against their odds. Calling the underdog pays more than riding the favourite.</p>
+          <div class="odds" role="table" aria-label="Rating points for one ranked pick at different odds">
+            <div class="odds-row odds-head" role="row"><span role="columnheader">The pick</span><span role="columnheader">Wins</span><span role="columnheader">Loses</span></div>
+            <div class="odds-row" role="row"><span role="cell">Heavy favourite <i>−200</i></span><b class="w" role="cell">+9.0</b><b class="l" role="cell">−16.0</b></div>
+            <div class="odds-row" role="row"><span role="cell">Coin flip <i>−110</i></span><b class="w" role="cell">+12.5</b><b class="l" role="cell">−12.5</b></div>
+            <div class="odds-row" role="row"><span role="cell">Underdog <i>+150</i></span><b class="w" role="cell">+15.4</b><b class="l" role="cell">−9.6</b></div>
+            <p class="odds-foot">Rating points (RP) for one ranked pick. Below Gold a loss costs half.</p>
+          </div>
+        </li>
+        <li><span class="n">03</span><h3 class="h3">Climb two ladders</h3><p class="soft">Every ranked pick counts on the overall Ladder and on its sport's own ladder, with a separate rank in each. NFL, NBA, NHL and MLB each run their own season.</p></li>
+      </ol>
+      <div class="phone" role="img" aria-label="Sample of the BetLab Ladder">
+        <div class="phone-top"><svg aria-hidden="true"><use href="#logo-small"/></svg><span class="wordmark">BET<span class="gold">LAB</span></span></div>
+        <div class="phone-title"><b>Ladder</b><span>2027 season</span></div>
+        <div class="tabs"><span class="on">Overall</span><span>NFL</span><span>NBA</span><span>NHL</span></div>
+        <ul class="rows">
+          <li><span class="rk">1</span><img src="/badges/goat.webp" alt="" width="40" height="40"><span class="who"><b>ParlayPapi</b><i>152-92</i></span><span class="rp">1742</span></li>
+          <li><span class="rk">2</span><img src="/badges/goat.webp" alt="" width="40" height="40"><span class="who"><b>ColdHandLuke</b><i>124-83</i></span><span class="rp">1655</span></li>
+          <li><span class="rk">3</span><img src="/badges/legend.webp" alt="" width="40" height="40"><span class="who"><b>UnderdogMia</b><i>112-81</i></span><span class="rp">1560</span></li>
+          <li><span class="rk">4</span><img src="/badges/legend.webp" alt="" width="40" height="40"><span class="who"><b>FadeThePublic</b><i>101-76</i></span><span class="rp">1510</span></li>
+          <li><span class="rk">5</span><img src="/badges/sharp.webp" alt="" width="40" height="40"><span class="who"><b>ChalkEater</b><i>98-80</i></span><span class="rp">1471</span></li>
+          <li><span class="rk">6</span><img src="/badges/diamond.webp" alt="" width="40" height="40"><span class="who"><b>BackdoorCover</b><i>75-66</i></span><span class="rp">1352</span></li>
+        </ul>
+        <div class="you"><div class="you-in"><span class="rk">212</span><img src="/badges/gold.webp" alt="" width="40" height="40"><span class="who"><b>You</b><i>50 RP to Platinum</i></span><span class="rp">1070</span></div></div>
+        <p class="caption">Sample ladder. Real standings start at launch.</p>
+      </div>
+    </div>
   </div>
 </section>
 
-<section id="features" class="band">
+<section id="inside" class="band">
   <div class="wrap section">
     <div class="head">
       <div class="eyebrow">Inside the app</div>
-      <h2 class="h2">More than a tracker. A reason to open it every day.</h2>
+      <h2 class="h2">A reason to open it every day.</h2>
     </div>
 
     <div class="cards">
       <article class="card">
-        <div class="demo" role="img" aria-label="Sample bet grade: a 2-leg parlay graded C">
-          <div class="demo-head"><div><span class="tag">Grade this bet</span><b class="t">2-leg parlay</b></div><div class="hexgrade">C</div></div>
-          <dl class="kv">
-            <div><dt>The book pays</dt><dd>+264</dd></div>
-            <div><dt>A fair price</dt><dd>+300</dd></div>
-            <div><dt>The book keeps</dt><dd class="gold">8.9%</dd></div>
-          </dl>
-          <div class="demo-foot">Sample slip. Shows the price, never a tip.</div>
+        <div class="demo" role="img" aria-label="Sample duel: you beat UnderdogMia by 17.4 duel points">
+          <div class="demo-head"><span class="tag">Duel · Today</span><span class="pill">Final</span></div>
+          <div class="duel">
+            <div class="duelist win"><img src="/badges/gold.webp" alt="" width="56" height="56"><b>You</b><span class="pts">+38.4</span></div>
+            <div class="vs">VS</div>
+            <div class="duelist"><img src="/badges/legend.webp" alt="" width="56" height="56"><b>UnderdogMia</b><span class="pts">+21.0</span></div>
+          </div>
+          <div class="reward"><img src="/ach/duelist-3.svg" alt="" width="44" height="44"><span>Win: XP and a <b>Double Up</b> token</span></div>
         </div>
         <div class="card-copy">
-          <h3 class="h3">Grade this bet</h3>
-          <p class="soft">Tap any imported slip for a grade from A+ to F: what the book pays, what a fair price looks like, and how much the book keeps.</p>
+          <h3 class="h3">Duels</h3>
+          <p class="soft">Call out anyone for a day, head to head. Picks score on how far they beat their odds, so a Gold can take down a Legend. Climb the duel board all season.</p>
         </div>
       </article>
 
       <article class="card">
-        <div class="demo" role="img" aria-label="Sample live bet: a 3-leg parlay with two legs in and one live">
-          <div class="demo-head"><span class="tag">In play</span><span class="pill">Ranked</span></div>
-          <div><b class="t">3-leg parlay</b><span class="mono-sub">+595 · 2 of 3 legs in</span></div>
-          <ul class="legs">
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg><span>Home side −3.5</span><em>Hit</em></li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg><span>Over 44.5</span><em>Hit</em></li>
-            <li class="live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg><span>Away side moneyline</span><em>Live</em></li>
+        <div class="demo badges-demo" role="img" aria-label="Achievement badges: Duelist from level one to five, plus Day One, Perfect Day and Parlay Mastery">
+          <div class="demo-head"><span class="tag">Badges</span><span class="tag">I → V</span></div>
+          <div class="ach-row">
+            <img src="/ach/duelist-1.svg" alt="" width="64" height="64">
+            <img src="/ach/duelist-2.svg" alt="" width="64" height="64">
+            <img src="/ach/duelist-3.svg" alt="" width="64" height="64">
+            <img src="/ach/duelist-4.svg" alt="" width="64" height="64">
+            <img src="/ach/duelist-5.svg" alt="" width="64" height="64">
+          </div>
+          <div class="ach-metals"><span>Copper</span><span>Steel</span><span>Gold</span><span>Prism</span><span>Apex</span></div>
+          <div class="ach-row big">
+            <img src="/ach/day-one.svg" alt="" width="92" height="92">
+            <img src="/ach/perfect-day.svg" alt="" width="92" height="92">
+            <img src="/ach/parlay.svg" alt="" width="92" height="92">
+          </div>
+        </div>
+        <div class="card-copy">
+          <h3 class="h3">Badges that level up</h3>
+          <p class="soft">Each badge grows in place, from Copper to Apex. Earn one at Gold or higher and it takes over the whole screen. Play before launch and you keep <b>Day One</b>, the one badge that can never be earned again.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="demo" role="img" aria-label="The four tokens: Double Up, Loss Save, Parlay Save and Freeze">
+          <div class="demo-head"><span class="tag">Tokens</span><span class="tag">Hold 2 of each</span></div>
+          <ul class="tokens">
+            <li><span class="tk">2×</span><span><b>Double Up</b><i>Win or lose, that pick's RP is doubled</i></span></li>
+            <li><span class="tk">0</span><span><b>Loss Save</b><i>A loss on that pick costs no RP</i></span></li>
+            <li><span class="tk">−1</span><span><b>Parlay Save</b><i>One missed leg drops out, the rest still pay</i></span></li>
+            <li><span class="tk">❄</span><span><b>Freeze</b><i>Keeps your streak on a day you miss</i></span></li>
           </ul>
-          <div class="lands"><span>If it lands</span><b>+21.4 RP</b></div>
         </div>
         <div class="card-copy">
-          <h3 class="h3">In play</h3>
-          <p class="soft">Every live bet from your sportsbooks on one screen. Watch parlays fill in leg by leg and see what each ranked bet would do to your rank.</p>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="demo cardshare" role="img" aria-label="Sample BetLab Card for a Sharp-tier player">
-          <div class="demo-head"><span class="tag">BetLab Card</span><span class="tag">Season 1</span></div>
-          <img src="/badges/sharp.webp" alt="" width="150" height="150" loading="lazy">
-          <div class="name">LateSteam</div>
-          <div class="rank">Sharp · Verified</div>
-          <div class="stats"><span>87-71</span><span>1440 RP</span><span>LVL 14</span></div>
-        </div>
-        <div class="card-copy">
-          <h3 class="h3">The BetLab Card</h3>
-          <p class="soft">Your rank, record and level on one card you can post anywhere. It shows how well you pick, not how much you bet.</p>
+          <h3 class="h3">Tokens</h3>
+          <p class="soft">Earned from duels and challenges, never bought. Play one a day, on the pick you trust most. They switch off in a season's last week, so the finish comes down to picks.</p>
         </div>
       </article>
     </div>
 
     <div class="tiles">
-      <div><h3>Daily challenges</h3><p>New challenges every day and every week. Clear them for XP.</p></div>
-      <div><h3>Levels and titles</h3><p>An account level that only goes up, with titles to unlock from Rookie to Hall of Famer.</p></div>
-      <div><h3>Duels</h3><p>Call out a friend for tomorrow's slate. Best day of picks wins.</p></div>
-      <div><h3>Seasons</h3><p>Every sport runs its own season on its own ladder, with a countdown to the finish and a clean start the next year.</p></div>
-      <div><h3>Rank frames</h3><p>Your profile picture wears your rank, so everyone on the ladder sees what you've earned.</p></div>
-      <div><h3>No sitting on a lead</h3><p>Legend and GOAT ranks fade when a player goes inactive. The top has to be defended.</p></div>
-      <div><h3>Unicorn hits</h3><p>Land a parlay at +10000 or longer and jump to the next tier, with a permanent trophy on your profile.</p></div>
-      <div><h3>Sport Radar</h3><p>See which sports you actually read well and which ones you only think you do.</p></div>
-      <div><h3>Why this many points</h3><p>Every result shows its math, so you always know why your rank moved.</p></div>
+      <div><h3>Daily challenges</h3><p>Three new challenges a day and two a week. Clear them for XP and tokens.</p></div>
+      <div><h3>Streaks</h3><p>A daily streak for showing up and a win streak for calling it right.</p></div>
+      <div><h3>Your level</h3><p>Rank says how good your picks are. Level says how much you've played, and it only goes up.</p></div>
+      <div><h3>Results on their own</h3><p>Games grade themselves after the final whistle. Your picks, rating and the Ladder update without a refresh.</p></div>
+      <div><h3>Sport Radar</h3><p>See which sports you actually read well, and which ones you only think you do.</p></div>
+      <div><h3>The BetLab Card</h3><p>Your rank, record and level on one card you can post anywhere.</p></div>
+    </div>
+
+    <div class="soon">
+      <span class="soon-tag">Coming soon</span>
+      <p><b>Verified.</b> Link a real sportsbook and carry a Verified tag that shows your rank is backed by real bets. It's optional, and settling 15 ranked picks holds your place in line.</p>
     </div>
   </div>
 </section>
 
 <section class="band alt">
   <div class="wrap claims">
-    <div><h2>No dollars. <span class="gold">Anywhere.</span></h2><p class="soft">BetLab never shows stakes, payouts or profit. Your rank comes from the odds and the result, so a bigger bankroll buys nothing.</p></div>
-    <div><h2>Synced, not <span class="gold">screenshotted.</span></h2><p class="soft">Ranked bets come straight from the sportsbook. Wins and losses both count, and nothing can be edited afterwards.</p></div>
-    <div><h2>Built for the <span class="gold">rest of us.</span></h2><p class="soft">You don't need to be a pro. Start in Bronze, play free, and find out where you really stand.</p></div>
+    <div><h2>No money. <span class="gold">Anywhere.</span></h2><p class="soft">BetLab takes no bets and holds no money. Your rank comes from the odds and the result, so a bigger bankroll buys nothing.</p></div>
+    <div><h2>Free. <span class="gold">All of it.</span></h2><p class="soft">Picks, ladders, duels, badges. Nothing is for sale that moves your rating, and nothing ever will be.</p></div>
+    <div><h2>Built for <span class="gold">fans.</span></h2><p class="soft">You don't need a system or a sportsbook. Start in Bronze and find out where you really stand.</p></div>
   </div>
 </section>
 
@@ -273,11 +291,11 @@
     </div>
     <div class="faq">
       <details><summary>Is BetLab a sportsbook?</summary><p>No. BetLab takes no bets, holds no money and pays nothing out. It ranks how well you pick.</p></details>
-      <details><summary>What does it cost?</summary><p>It's free at launch, and that includes the Verified ladder.</p></details>
-      <details><summary>Do I need a sportsbook account?</summary><p>No. Pick'em is free, needs nothing linked, and takes you as far as Gold. Platinum and above are earned with real bets from a linked sportsbook.</p></details>
-      <details><summary>What can BetLab see when I link a sportsbook?</summary><p>It reads your bet slips so it can grade them. It never shows stakes, payouts or balances, and only the bets you choose to rank count toward your rank or appear on your profile.</p></details>
-      <details><summary>How is my rank worked out?</summary><p>From the odds and the result of each ranked bet. A win at long odds moves you more than a win on a heavy favourite, and how much you staked never matters. You can rank up to five bets a day.</p></details>
-      <details><summary>When does it open?</summary><p>Season 1 doesn't have a date yet. Everyone on the early-access list gets an email when it opens.</p></details>
+      <details><summary>What does it cost?</summary><p>Nothing. Tokens are earned through duels and challenges, never bought, and nothing you could ever buy moves your rating.</p></details>
+      <details><summary>Do I need a sportsbook account?</summary><p>No. Every pick is made in the app at real odds. Linking a sportsbook for the Verified tag is coming soon, and it will always be optional.</p></details>
+      <details><summary>How is my rating worked out?</summary><p>From the odds and the result of each ranked pick. A win at long odds moves you more than a win on a heavy favourite, and the book's cut is taken out first so every pick is scored on a fair price. You rank up to five picks a day, and a parlay counts as one.</p></details>
+      <details><summary>Which sports?</summary><p>The NFL, NBA, NHL and MLB, each with a ladder of its own that runs for that sport's season.</p></details>
+      <details><summary>When does it open?</summary><p>Launch doesn't have a public date yet. Everyone on the early-access list gets an email the moment it opens.</p></details>
     </div>
   </div>
 </section>
@@ -288,7 +306,7 @@
       <div class="join-in">
         <div class="join-copy">
           <h2>Get on the ladder <span class="gold">first.</span></h2>
-          <p>Verified seats are limited at launch. Leave your email and you'll hear the moment Season 1 opens.</p>
+          <p>Leave your email and you'll hear the moment BetLab launches.</p>
         </div>
         <div class="join-form">
           <form class="signup" data-source="footer" novalidate>
@@ -302,9 +320,9 @@
           </form>
           <div class="signup-done" role="status" hidden>
             <strong>You're on the list.</strong>
-            <span>We'll email you when Season 1 opens.</span>
+            <span>We'll email you the moment BetLab launches.</span>
           </div>
-          <p class="fine">Free at launch. 21+. We only email you about the BetLab launch, and you can unsubscribe any time. <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+          <p class="fine">Free. 21+. We only email you about the BetLab launch, and you can unsubscribe any time. <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
         </div>
       </div>
     </div>
@@ -316,7 +334,7 @@
   <div class="wrap foot">
     <div class="foot-copy">
       <span class="wordmark">BET<span class="gold">LAB</span></span>
-      <p>BetLab is not a sportsbook and takes no wagers. Not affiliated with any sportsbook. For adults 21 and over. Gambling problem? Call 1-800-GAMBLER.</p>
+      <p>BetLab is not a sportsbook and takes no wagers. Not affiliated with any sportsbook or league. For adults 21 and over. Gambling problem? Call 1-800-GAMBLER.</p>
       <p>© 2026 BetLab</p>
     </div>
     <nav aria-label="Footer">
@@ -329,6 +347,7 @@
 </footer>
 
 <script src="/app.js" defer></script>
+<script src="/badges/living-badge-4.js" defer></script>
 <script src="/cinema.js" defer></script>
 </body>
 </html>
