@@ -8,6 +8,10 @@
   "assets": { "directory": "public", "binding": "ASSETS" },
   // Where signups are saved. No database_id on purpose: Wrangler creates the
   // database on the first deploy and keeps it linked on later ones.
+  // The BetLab app on Base44, asked for a shared card's name and picture
+  // (betlab.us/c/<id>, src/worker.js). Not a secret: the app sends it with
+  // every request.
+  "vars": { "BASE44_APP_ID": "6a57de7624b92180339ab190" },
   "d1_databases": [{ "binding": "DB", "database_name": "betlab-signups" }],
   // The site's own addresses. Cloudflare creates the DNS records and
   // certificates for these; the workers.dev address keeps working too.
