@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The BetLab Founding Invitational · Everyone talks. Who can prove it?</title>
+<meta name="description" content="Thirty invited cappers. Thirty days. Every pick scored against the odds, in public. Follow the standings of the BetLab Founding Invitational.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="The BetLab Founding Invitational">
+<meta property="og:description" content="Everyone talks. Who can prove it? Thirty invited cappers, thirty days, every pick scored against the odds.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://betlab.us/invitational">
+<meta property="og:site_name" content="BetLab">
+<meta property="og:image" content="https://betlab.us/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/invitational.css">
+</head>
+<body class="inv">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 100 100">
+    <polygon points="50,3 90.7,26.5 90.7,73.5 50,97 9.3,73.5 9.3,26.5" fill="#1a1005"/>
+    <polygon points="50,7 87.2,28.5 81.2,32 50,14" fill="#ffd75e"/>
+    <polygon points="87.2,28.5 87.2,71.5 81.2,68 81.2,32" fill="#f5a623"/>
+    <polygon points="87.2,71.5 50,93 50,86 81.2,68" fill="#b9760f"/>
+    <polygon points="50,93 12.8,71.5 18.8,68 50,86" fill="#8a5408"/>
+    <polygon points="12.8,71.5 12.8,28.5 18.8,32 18.8,68" fill="#d9941a"/>
+    <polygon points="12.8,28.5 50,7 50,14 18.8,32" fill="#ffe58a"/>
+    <polygon points="50,14 81.2,32 81.2,68 50,86 18.8,68 18.8,32" fill="#120b03"/>
+    <polygon points="41,24 50,24 50,28 41,28" fill="#ffe58a"/>
+    <polygon points="50,24 59,24 59,28 50,28" fill="#f5a623"/>
+    <polygon points="45,28 50,28 50,74 34,74 30,68 45,39" fill="#ffd75e"/>
+    <polygon points="50,28 55,28 55,39 70,68 66,74 50,74" fill="#d9941a"/>
+    <polygon points="50,58 44,52 44,48 50,54 56,48 56,52" fill="#120b03"/>
+    <polygon points="50,70 39,61 39,57 50,66 61,57 61,61" fill="#120b03"/>
+  </symbol>
+  <symbol id="logo-small" viewBox="0 0 100 100">
+    <polygon points="50,3 90.7,26.5 90.7,73.5 50,97 9.3,73.5 9.3,26.5" fill="#f5a623"/>
+    <polygon points="50,14 81.2,32 81.2,68 50,86 18.8,68 18.8,32" fill="#120b03"/>
+    <polygon points="41,24 59,24 59,28 55,28 55,39 70,68 66,74 34,74 30,68 45,39 45,28 41,28" fill="#ffd75e"/>
+    <polygon points="50,58 44,52 44,48 50,54 56,48 56,52" fill="#120b03"/>
+    <polygon points="50,70 39,61 39,57 50,66 61,57 61,61" fill="#120b03"/>
+  </symbol>
+</svg>
+
+
+<div class="top-bar">
+<header class="wrap top">
+  <a class="brand" href="/" aria-label="BetLab home">
+    <svg aria-hidden="true"><use href="#logo"/></svg>
+    <span class="wordmark">BET<span class="gold">LAB</span></span>
+  </a>
+  <nav class="nav" aria-label="Page">
+    <a class="nav-link" href="#standings">Standings</a>
+    <a class="nav-link" href="#cappers">The cappers</a>
+    <a class="nav-link" href="#rules">Rules</a>
+    <a class="btn" data-join href="/#join">Get early access</a>
+  </nav>
+</header>
+</div>
+
+<main>
+<section class="wrap inv-hero">
+  <div class="eyebrow">The BetLab Founding Invitational</div>
+  <h1>Everyone talks.<br><span class="gold">Who can prove it?</span></h1>
+  <p class="lede">Invited cappers. Thirty days. Every pick scored against the odds, in public. No entry fee, no money on the line, nowhere to hide.</p>
+  <div class="inv-facts" aria-label="Tournament facts">
+    <div><b id="f-status">&nbsp;</b><span id="f-status-label">&nbsp;</span></div>
+    <div><b id="f-cappers">&nbsp;</b><span>cappers</span></div>
+    <div><b id="f-dates">&nbsp;</b><span>all times Eastern</span></div>
+  </div>
+  <div class="inv-cta">
+    <a class="btn" href="#standings">See the standings</a>
+    <a class="btn ghost" data-join href="/#join">Get early access</a>
+  </div>
+</section>
+
+<section class="band alt" id="standings">
+  <div class="wrap section">
+    <div class="head">
+      <div class="eyebrow">Standings</div>
+      <h2 class="h2">The board</h2>
+      <p class="soft" id="updated" role="status">Loading the standings.</p>
+    </div>
+    <div class="board" id="board" hidden>
+      <div class="board-head" aria-hidden="true"><span class="c-pos">#</span><span class="c-who">Capper</span><span class="c-form">Last 5</span><span class="c-rec">W-L</span><span class="c-picks">Picks</span><span class="c-pts">Points</span></div>
+      <ol id="rows"></ol>
+    </div>
+    <p class="fine" id="board-note" hidden></p>
+  </div>
+</section>
+
+<section class="band" id="cappers">
+  <div class="wrap section">
+    <div class="head">
+      <div class="eyebrow">The field</div>
+      <h2 class="h2">Meet the cappers</h2>
+      <p class="soft">Invited by BetLab from across sports Twitter. Same five picks a day as everyone else in the app.</p>
+    </div>
+    <div class="roster" id="roster"></div>
+  </div>
+</section>
+
+<section class="band alt" id="rules">
+  <div class="wrap section">
+    <div class="head">
+      <div class="eyebrow">Rules</div>
+      <h2 class="h2">How it's scored</h2>
+    </div>
+    <div class="tiles">
+      <div><h3>Beat the odds</h3><p>Every settled pick scores 100 × (result − the pick's chance). A win at +150 is worth +60. A loss at −150 costs −60. Favourites pay little, underdogs pay more, and anything longer than +900 scores as +900.</p></div>
+      <div><h3>Everyone starts at zero</h3><p>BetLab rank, account age and tokens count for nothing here. Up to five ranked picks a day, the same as every player in the app.</p></div>
+      <div><h3>Forty picks to qualify</h3><p>Most total points wins. A capper needs <span id="r-min">40</span> settled picks to place in the final standings. Ties go to points per pick, then wins.</p></div>
+      <div><h3>What doesn't count</h3><p>Night picks and same-game parlays score nothing here. Pushes and voided games score zero. Open picks are never shown.</p></div>
+      <div><h3>Free, by invitation</h3><p>No entry fee, no purchase and no sportsbook account. Nobody has to place a wager to compete. Competitors are adults 21 and over.</p></div>
+      <div><h3>Final and official</h3><p>Picks made in the window count when they settle. BetLab certifies the final standings after the last results are in, and they don't change after that.</p></div>
+    </div>
+    <p class="fine">BetLab doesn't sell or endorse picks. Links on this page go to the cappers' own accounts.</p>
+  </div>
+</section>
+
+<section class="band" id="updates" hidden>
+  <div class="wrap section">
+    <div class="head"><div class="eyebrow">Coverage</div><h2 class="h2">Updates</h2></div>
+    <div class="updates" id="update-list"></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap section inv-join">
+    <h2 class="h2">Think you'd make <span class="gold">the board?</span></h2>
+    <p class="soft">BetLab is the same game for everyone: pick real games at real odds and climb from Bronze to GOAT. Free.</p>
+    <div class="inv-cta"><a class="btn" data-join href="/#join">Get early access</a><a class="btn ghost" href="/">What is BetLab?</a></div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap foot">
+    <div class="foot-copy">
+      <span class="wordmark">BET<span class="gold">LAB</span></span>
+      <p>BetLab is not a sportsbook and takes no wagers. Not affiliated with any sportsbook or league. For adults 21 and over. Gambling problem? Call 1-800-GAMBLER.</p>
+      <p>© 2026 BetLab</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:henrysolomon@betlab.us">Contact</a>
+      <a href="https://app.betlab.us">Open the app</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="/invitational.js" defer></script>
+</body>
+</html>
