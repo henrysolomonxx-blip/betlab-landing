@@ -90,3 +90,9 @@
   .card { padding: 20px 16px; }
 }
 @media (min-width: 761px) { .who-sub { display: none; } }
+
+/* Organiser rulings under the standings: quiet, one per line. */
+#rulings-box { margin-top: 14px; }
+#rulings-box p { margin: 0 0 4px; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+#rulings { margin: 0; padding-left: 18px; }
+#rulings li { margin: 3px 0; }

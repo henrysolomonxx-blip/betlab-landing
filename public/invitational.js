@@ -79,7 +79,9 @@
       const text = el('span', 'who-text'); text.append(el('span', 'who-name', r.name));
       const h = handleOf(who.x); if (h) text.append(el('span', 'who-handle', `@${h}`));
       const picksWord = min && !r.qualified ? `${r.picks}/${min} picks` : `${r.picks} picks`;
-      text.append(el('span', 'who-sub', `${r.wins}-${r.losses} · ${picksWord}`));
+      // A late entrant: the rules count their picks from the day they entered.
+      const late = r.from_day ? ` · from ${dayWords(r.from_day)}` : '';
+      text.append(el('span', 'who-sub', `${r.wins}-${r.losses} · ${picksWord}${late}`));
       whoBox.append(text);
       const form = el('span', 'c-form'); form.setAttribute('aria-label', `Last ${r.form?.length || 0}: ${(r.form || []).join(' ')}`);
       for (const f of (r.form || []).slice(0, 5).reverse()) form.append(el('i', `dot ${f === 'W' ? 'w' : f === 'L' ? 'l' : ''}`));
@@ -92,6 +94,14 @@
     if (data.updated_at) bits.push(`${data.final ? 'Final standings, certified' : 'Updated'} ${ago(data.updated_at)}`);
     if (data.counted_through && !data.final) bits.push(`results through ${dayWords(data.counted_through)}`);
     $('updated').textContent = bits.length ? `${bits.join(' · ')}.` : 'Standings appear when the first picks settle.';
+    // The organiser's rulings, each with its reason (rules: a pick made at an
+    // obvious price error can be left out, and the reason is listed here).
+    const list = $('rulings');
+    list.textContent = '';
+    for (const x of Array.isArray(data.rulings) ? data.rulings : []) {
+      list.append(el('li', '', `${x.name}: "${x.pick}"${x.day ? ` (${dayWords(x.day)})` : ''} was left out. ${x.reason}`));
+    }
+    $('rulings-box').hidden = list.children.length === 0;
     if (min && !data.final && data.standings.length) { $('board-note').hidden = false; $('board-note').textContent = `A capper needs ${min} settled picks to place in the final standings. Open picks are never shown.`; }
   }
 
