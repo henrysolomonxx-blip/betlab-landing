@@ -96,3 +96,8 @@
 #rulings-box p { margin: 0 0 4px; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
 #rulings { margin: 0; padding-left: 18px; }
 #rulings li { margin: 3px 0; }
+
+.inv-official { margin-top: 28px; }
+.inv-official ol { margin: 0; padding: 0 0 22px 22px; max-width: 760px; color: var(--soft); font-size: 15px; }
+.inv-official li { margin: 10px 0; }
+.inv-official li b { color: var(--text, #fff); }
