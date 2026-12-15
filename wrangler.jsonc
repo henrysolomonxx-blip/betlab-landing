@@ -11,7 +11,10 @@
   // The BetLab app on Base44, asked for a shared card's name and picture
   // (betlab.us/c/<id>, src/worker.js). Not a secret: the app sends it with
   // every request.
-  "vars": { "BASE44_APP_ID": "6a57de7624b92180339ab190" },
+  // INVITATIONAL_CODE: the Founding Invitational's code in the app (Admin →
+  // Tournament shows it). Empty until the tournament is created; while empty,
+  // betlab.us/invitational shows the roster and "standings open soon".
+  "vars": { "BASE44_APP_ID": "6a57de7624b92180339ab190", "INVITATIONAL_CODE": "" },
   "d1_databases": [{ "binding": "DB", "database_name": "betlab-signups" }],
   // The site's own addresses. Cloudflare creates the DNS records and
   // certificates for these; the workers.dev address keeps working too.
