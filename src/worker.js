@@ -97,6 +97,45 @@ async function cardPreview(id, env) {
   }
 }
 
+// The Founding Invitational's standings (betlab.us/invitational). The BetLab
+// app works them out and publishes a snapshot (its friendLeagues function,
+// action 'public'); this asks for the latest one and keeps the answer for 5
+// minutes, so however many people watch, the app is asked about 12 times an
+// hour. INVITATIONAL_CODE (wrangler.jsonc) names the tournament; while it is
+// empty the page says the standings aren't open yet. If the app can't be
+// reached, the last good answer is served for up to a day.
+const INVITATIONAL_TTL = 300;
+async function invitational(request, env, ctx) {
+  const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=60, s-maxage=${INVITATIONAL_TTL}` };
+  if (!env.BASE44_APP_ID || !env.INVITATIONAL_CODE) return new Response(JSON.stringify({ error: 'not_open' }), { status: 404, headers });
+  const cache = caches.default;
+  const freshKey = new Request('https://betlab.us/__inv/fresh/' + env.INVITATIONAL_CODE);
+  const lastKey = new Request('https://betlab.us/__inv/last/' + env.INVITATIONAL_CODE);
+  const hit = await cache.match(freshKey);
+  if (hit) return hit;
+  try {
+    const res = await fetch(`${APP}/api/apps/${env.BASE44_APP_ID}/functions/friendLeagues`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'public', code: env.INVITATIONAL_CODE }),
+    });
+    if (!res.ok) throw new Error('app answered ' + res.status);
+    const data = await res.json();
+    if (!data || !data.league || !Array.isArray(data.standings)) throw new Error('unexpected answer');
+    const body = JSON.stringify(data);
+    const save = Promise.all([
+      cache.put(freshKey, new Response(body, { headers })),
+      cache.put(lastKey, new Response(body, { headers: { ...headers, 'Cache-Control': 'public, max-age=86400' } })),
+    ]);
+    if (ctx && ctx.waitUntil) ctx.waitUntil(save); else await save;
+    return new Response(body, { headers });
+  } catch (e) {
+    const last = await cache.match(lastKey);
+    if (last) return new Response(last.body, { headers: { ...headers, 'Cache-Control': 'public, max-age=60' } });
+    return new Response(JSON.stringify({ error: 'unavailable' }), { status: 503, headers: { ...headers, 'Cache-Control': 'no-store' } });
+  }
+}
+
 async function cardPage(id, env) {
   const card = await cardPreview(id, env);
   const to = `${APP}/card/${id}`;
@@ -134,8 +173,12 @@ async function cardPage(id, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/invitational') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return reply({ ok: false, error: 'method_not_allowed' }, 405);
+      return invitational(request, env, ctx);
+    }
     if (url.pathname === '/api/subscribe') {
       if (request.method !== 'POST') {
         return reply({ ok: false, error: 'method_not_allowed' }, 405);
