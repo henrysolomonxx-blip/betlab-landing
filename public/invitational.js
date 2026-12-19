@@ -61,7 +61,9 @@
     else if (today > league.ends_day) { big = 'Closed'; small = 'last results coming in'; }
     else { big = `Day ${daysBetween(league.starts_day, today) + 1}`; small = `of ${total}`; }
     $('f-status').textContent = big; $('f-status-label').textContent = small;
-    $('f-cappers').textContent = String(count);
+    // Before the field is announced there is nobody to count: say how you get in.
+    $('f-cappers').textContent = count > 0 ? String(count) : 'Invite';
+    $('f-cappers-label').textContent = count > 0 ? (count === 1 ? 'capper' : 'cappers') : 'only';
     $('f-dates').textContent = `${dayWords(league.starts_day)} – ${dayWords(league.ends_day)}`;
     if (league.min_picks) $('r-min').textContent = String(league.min_picks);
   }
