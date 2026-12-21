@@ -101,24 +101,30 @@ async function cardPreview(id, env) {
 // app works them out and publishes a snapshot (its friendLeagues function,
 // action 'public'); this asks for the latest one and keeps the answer for 5
 // minutes, so however many people watch, the app is asked about 12 times an
-// hour. INVITATIONAL_CODE (wrangler.jsonc) names the tournament; while it is
-// empty the page says the standings aren't open yet. If the app can't be
-// reached, the last good answer is served for up to a day.
+// hour. With INVITATIONAL_CODE (wrangler.jsonc) empty, the app is asked for the
+// public tournament running now (else the next one, else the last), so making
+// a tournament public in Admin is all it takes; a code pins the page to one
+// tournament. While the app has no public tournament the page says the
+// standings aren't open yet. If the app can't be reached, the last good answer
+// is served for up to a day.
 const INVITATIONAL_TTL = 300;
 async function invitational(request, env, ctx) {
   const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=60, s-maxage=${INVITATIONAL_TTL}` };
-  if (!env.BASE44_APP_ID || !env.INVITATIONAL_CODE) return new Response(JSON.stringify({ error: 'not_open' }), { status: 404, headers });
+  if (!env.BASE44_APP_ID) return new Response(JSON.stringify({ error: 'not_open' }), { status: 404, headers });
   const cache = caches.default;
-  const freshKey = new Request('https://betlab.us/__inv/fresh/' + env.INVITATIONAL_CODE);
-  const lastKey = new Request('https://betlab.us/__inv/last/' + env.INVITATIONAL_CODE);
+  const code = env.INVITATIONAL_CODE || '';
+  const freshKey = new Request('https://betlab.us/__inv/fresh/' + (code || '_current'));
+  const lastKey = new Request('https://betlab.us/__inv/last/' + (code || '_current'));
   const hit = await cache.match(freshKey);
   if (hit) return hit;
   try {
     const res = await fetch(`${APP}/api/apps/${env.BASE44_APP_ID}/functions/friendLeagues`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'public', code: env.INVITATIONAL_CODE }),
+      body: JSON.stringify(code ? { action: 'public', code } : { action: 'public' }),
     });
+    // No public tournament: not an outage, so don't fall back to an old answer.
+    if (res.status === 404) return new Response(JSON.stringify({ error: 'not_open' }), { status: 404, headers });
     if (!res.ok) throw new Error('app answered ' + res.status);
     const data = await res.json();
     if (!data || !data.league || !Array.isArray(data.standings)) throw new Error('unexpected answer');
