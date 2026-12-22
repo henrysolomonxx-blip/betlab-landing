@@ -112,6 +112,8 @@
     $('f-cappers-label').textContent = count > 0 ? (count === 1 ? 'capper' : 'cappers') : 'only';
     $('f-dates').textContent = `${dayWords(league.starts_day)} – ${dayWords(league.ends_day)}`;
     if (league.min_picks) $('r-min').textContent = String(league.min_picks);
+    // Tour Cards are for the real event only. A practice run asks for fewer picks.
+    $('tour-card').hidden = Number(league.min_picks) > 0 && Number(league.min_picks) < 40;
   }
 
   function board(data, roster) {
