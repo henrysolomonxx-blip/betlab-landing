@@ -115,7 +115,8 @@
     for (const id of ids) {
       const who = roster[id] || {}; const r = byId.get(id);
       const name = r?.name || who.name; if (!name) continue;
-      const card = el('article', 'card');
+      const card = el('article', 'card invited');
+      const seal = el('div', 'seal'); seal.append(el('span', '', 'Invited capper'), el('span', '', `Field of ${ids.length}`)); card.append(seal);
       const top = el('div', 'card-top'); top.append(avatar(name, who.photo));
       const t = el('div', 'who-text'); t.append(el('h3', '', name));
       const h = handleOf(who.x);
@@ -132,6 +133,10 @@
       for (const l of (Array.isArray(who.links) ? who.links : []).slice(0, 3)) {
         const u = httpsUrl(l?.url); if (!u || !l?.label) continue;
         const a = el('a', '', String(l.label).slice(0, 24)); a.href = u; a.rel = 'noopener nofollow'; a.target = '_blank'; links.append(a);
+      }
+      if (r) {
+        const sx = el('a', 'share-link', 'Post on X'); sx.href = xIntent(capperText(r, who, data, ids.length)); sx.target = '_blank'; sx.rel = 'noopener'; links.append(sx);
+        const sp = el('button', 'share-link', 'Save card'); sp.type = 'button'; sp.addEventListener('click', () => savePicture(capperPicture(r, who, data, ids.length), `betlab-invitational-${String(name).replace(/[^A-Za-z0-9]+/g, '-').toLowerCase()}.png`, sp)); links.append(sp);
       }
       if (links.children.length) card.append(links);
       box.append(card);
@@ -151,6 +156,114 @@
     $('updates').hidden = false;
   }
 
+
+  // ---- sharing ------------------------------------------------------------
+  // One tap to post the board: a ready-written X post, the whole board as a
+  // thread to paste, and a picture drawn here in the browser (nothing is
+  // uploaded anywhere). Only what the board already shows is ever shared.
+  const PAGE = 'https://betlab.us/invitational';
+  const xIntent = (text) => `https://x.com/intent/post?text=${encodeURIComponent(text)}`;
+  const tagOf = (r, who) => { const h = handleOf(who && who.x); return h ? `@${h}` : r.name; };
+  function stage(data) {
+    const l = data.league; const today = etToday();
+    if (data.final) return 'Final standings';
+    if (today < l.starts_day) return `Starts ${dayWords(l.starts_day)}`;
+    if (today > l.ends_day) return 'Last results coming in';
+    return `Day ${daysBetween(l.starts_day, today) + 1} of ${daysBetween(l.starts_day, l.ends_day) + 1}`;
+  }
+  const line = (r, roster) => `${r.place}. ${tagOf(r, roster[r.user_id])} ${signed(r.score)} (${r.wins}-${r.losses})`;
+  function boardText(data, roster) {
+    // X counts any link as 23 characters; keep the post inside 280.
+    const build = (n) => `The BetLab Founding Invitational\n${stage(data)}\n\n${data.standings.slice(0, n).map((r) => line(r, roster)).join('\n')}\n\nEvery pick scored against the odds, in public.\n${PAGE}`;
+    let n = Math.min(5, data.standings.length);
+    while (n > 1 && build(n).length - PAGE.length + 23 > 280) n -= 1;
+    return build(n);
+  }
+  function threadText(data, roster) {
+    const posts = [boardText(data, roster).replace(`\n${PAGE}`, '\nFull board below.')];
+    const rest = data.standings.slice(5);
+    for (let i = 0; i < rest.length; i += 8) posts.push(rest.slice(i, i + 8).map((r) => line(r, roster)).join('\n'));
+    posts.push(`Invited cappers. Every pick scored against the odds: beat the price and you climb, miss and it costs you. No entry fee, no money on the line.\n\nLive board and rules: ${PAGE}`);
+    return posts.map((p, i) => `${i + 1}/${posts.length}\n${p}`).join('\n\n— — —\n\n');
+  }
+  function capperText(r, who, data, field) {
+    return `${tagOf(r, who)} is #${r.place} of ${field} in the BetLab Founding Invitational.\n\n${r.wins}-${r.losses} · ${signed(r.score)} points · ${stage(data)}\n\nInvite only. Every pick scored against the odds, in public.\n${PAGE}`;
+  }
+
+  // The pictures: 1200 x 675, the size X shows without cropping.
+  const HEAD = "'Barlow Condensed', 'Arial Narrow', sans-serif"; const MONO = "'JetBrains Mono', monospace"; const BODY = "'Barlow', sans-serif";
+  function canvasBase(kicker) {
+    const c = document.createElement('canvas'); c.width = 1200; c.height = 675; const g = c.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, 1200, 675);
+    const glow = g.createRadialGradient(1050, 0, 0, 1050, 0, 760); glow.addColorStop(0, 'rgba(245,166,35,0.26)'); glow.addColorStop(1, 'rgba(245,166,35,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, 1200, 675);
+    g.strokeStyle = '#5a4212'; g.lineWidth = 2; g.strokeRect(18, 18, 1164, 639);
+    g.strokeStyle = '#f5a623'; g.lineWidth = 4; const k = 34;
+    for (const [x, y, dx, dy] of [[18, 18, 1, 1], [1182, 18, -1, 1], [18, 657, 1, -1], [1182, 657, -1, -1]]) { g.beginPath(); g.moveTo(x + dx * k, y); g.lineTo(x, y); g.lineTo(x, y + dy * k); g.stroke(); }
+    g.textBaseline = 'alphabetic'; g.fillStyle = '#f5b53a'; g.font = `700 26px ${HEAD}`; spaced(g, kicker.toUpperCase(), 56, 76, 4);
+    g.fillStyle = '#f2f2f3'; g.font = `700 30px ${HEAD}`; g.textAlign = 'right'; g.fillText('BET', 1104, 76); g.fillStyle = '#f5b53a'; g.textAlign = 'left'; g.fillText('LAB', 1106, 76);
+    g.fillStyle = '#a3a3ad'; g.font = `500 20px ${MONO}`; g.fillText('betlab.us/invitational', 56, 628);
+    g.textAlign = 'right'; g.fillText('INVITE ONLY · EVERY PICK IN PUBLIC', 1144, 628); g.textAlign = 'left';
+    return [c, g];
+  }
+  function spaced(g, text, x, y, gap) { for (const ch of text) { g.fillText(ch, x, y); x += g.measureText(ch).width + gap; } return x; }
+  function fit(g, text, max) { let t = String(text); while (t.length > 1 && g.measureText(t).width > max) t = `${t.slice(0, -2)}…`; return t; }
+  function boardPicture(data, roster) {
+    const [c, g] = canvasBase('The BetLab Founding Invitational');
+    g.fillStyle = '#f2f2f3'; g.font = `700 72px ${HEAD}`; g.fillText(stage(data).toUpperCase(), 56, 156);
+    const rows = data.standings.slice(0, 7); const top = 196; const h = 54;
+    rows.forEach((r, i) => {
+      const y = top + i * h; const lead = i === 0 && r.picks > 0;
+      if (lead) { const band = g.createLinearGradient(56, 0, 760, 0); band.addColorStop(0, 'rgba(245,166,35,0.22)'); band.addColorStop(1, 'rgba(245,166,35,0)'); g.fillStyle = band; g.fillRect(56, y, 1088, h - 6); }
+      g.fillStyle = '#1c1c20'; g.fillRect(56, y + h - 6, 1088, 1);
+      g.fillStyle = lead ? '#f5b53a' : '#f2f2f3'; g.font = `700 38px ${HEAD}`; g.fillText(String(r.place), 72, y + 36);
+      g.fillStyle = '#f2f2f3'; g.font = `700 34px ${HEAD}`; g.fillText(fit(g, tagOf(r, roster[r.user_id]).toUpperCase(), 600), 136, y + 35);
+      g.textAlign = 'right'; g.fillStyle = '#c9c9d1'; g.font = `500 22px ${MONO}`; g.fillText(`${r.wins}-${r.losses}`, 940, y + 33);
+      g.fillStyle = lead ? '#f5b53a' : r.score < 0 ? '#a3a3ad' : '#f2f2f3'; g.font = `700 30px ${MONO}`; g.fillText(signed(r.score), 1128, y + 35); g.textAlign = 'left';
+    });
+    if (data.standings.length > rows.length) { g.fillStyle = '#a3a3ad'; g.font = `500 20px ${BODY}`; g.fillText(`and ${data.standings.length - rows.length} more on the full board`, 72, top + rows.length * h + 24); }
+    return c;
+  }
+  function capperPicture(r, who, data, field) {
+    const [c, g] = canvasBase('Selected · The BetLab Founding Invitational');
+    g.fillStyle = '#a3a3ad'; g.font = `500 22px ${MONO}`; g.fillText(`INVITED CAPPER · FIELD OF ${field}`, 56, 172);
+    g.fillStyle = '#f2f2f3'; let size = 150; do { g.font = `700 ${size}px ${HEAD}`; size -= 6; } while (g.measureText(String(r.name).toUpperCase()).width > 1080 && size > 60);
+    g.fillText(String(r.name).toUpperCase(), 52, 310);
+    const h = handleOf(who && who.x); if (h) { g.fillStyle = '#f5b53a'; g.font = `500 28px ${MONO}`; g.fillText(`@${h}`, 56, 358); }
+    const cells = [[`#${r.place}`, 'PLACE'], [signed(r.score), 'POINTS'], [`${r.wins}-${r.losses}`, 'RECORD'], [stage(data).replace(/^Day /, 'DAY ').toUpperCase(), 'THE INVITATIONAL']];
+    cells.forEach(([v, l], i) => {
+      const x = 56 + i * 272; g.strokeStyle = '#3a2a0c'; g.lineWidth = 1; g.strokeRect(x, 410, 256, 138);
+      g.fillStyle = i === 0 ? '#f5b53a' : '#f2f2f3'; g.font = `700 ${i === 3 ? 40 : 60}px ${HEAD}`; g.fillText(fit(g, v, 224), x + 18, 488);
+      g.fillStyle = '#a3a3ad'; g.font = `500 16px ${MONO}`; g.fillText(l, x + 18, 526);
+    });
+    return c;
+  }
+  async function savePicture(canvas, filename, button) {
+    const said = (t) => { if (!button) return; const was = button.dataset.was || button.textContent; button.dataset.was = was; button.textContent = t; setTimeout(() => { button.textContent = was; }, 2200); };
+    try {
+      const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+      const file = new File([blob], filename, { type: 'image/png' });
+      const phone = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      if (phone && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      said('Saved');
+    } catch (e) { if (!e || e.name !== 'AbortError') said('Could not save'); }
+  }
+  const fontsReady = () => (document.fonts && document.fonts.load ? Promise.all([document.fonts.load(`700 40px ${HEAD}`), document.fonts.load(`700 20px ${MONO}`), document.fonts.load(`500 20px ${BODY}`)]).catch(() => {}) : Promise.resolve());
+  function shareBar(data, roster) {
+    if (!data.standings.length) return;
+    fontsReady();
+    $('share').hidden = false;
+    $('share-x').href = xIntent(boardText(data, roster));
+    $('share-thread').onclick = async () => {
+      const said = $('share-said');
+      try { await navigator.clipboard.writeText(threadText(data, roster)); said.textContent = 'Copied. Paste each part as its own post.'; }
+      catch (_) { said.textContent = 'Copying is blocked here. Use Post on X instead.'; }
+    };
+    $('share-pic').onclick = async () => { await fontsReady(); savePicture(boardPicture(data, roster), 'betlab-invitational-standings.png', $('share-pic')); };
+    window.__invShare = { boardText, threadText, capperText, boardPicture, capperPicture, data, roster };
+  }
+
   const getJson = (url) => fetch(url, { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
 
   async function start() {
@@ -164,6 +277,7 @@
       hero(data.league, Math.max(data.standings.length, Object.keys(roster).length), data.final === true);
       board(data, roster);
       cards(data, roster);
+      shareBar(data, roster);
     } catch (_) {
       $('updated').textContent = info.starts_day ? 'Standings open when the tournament starts.' : 'The standings are taking a moment. Check back shortly.';
       if (info.starts_day && info.ends_day) hero({ starts_day: info.starts_day, ends_day: info.ends_day }, Object.keys(roster).length, false);

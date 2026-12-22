@@ -61,6 +61,21 @@
 .card-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .card-links a { min-height: 44px; display: inline-flex; align-items: center; font-family: var(--head); font-weight: 600; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
 
+/* Share the board */
+.share { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.share-label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+.share .btn { height: 46px; padding: 0 20px; font-size: 16px; }
+.share-said { flex: 1 1 100%; min-height: 20px; font-size: 14px; color: var(--gold-text); }
+
+/* The field: every capper was invited, and the card says so */
+.card.invited { position: relative; background: linear-gradient(160deg, rgba(245, 166, 35, 0.09), #000 46%); }
+.card.invited::before, .card.invited::after { content: ""; position: absolute; width: 22px; height: 22px; border: 2px solid var(--gold); pointer-events: none; }
+.card.invited::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; }
+.card.invited::after { bottom: 8px; right: 8px; border-left: 0; border-top: 0; }
+.seal { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-bottom: 10px; border-bottom: 1px solid #3a2a0c; }
+.seal span:first-child { color: var(--gold-text); font-weight: 700; }
+.card-links .share-link { background: none; border: 0; padding: 0; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-family: var(--head); font-weight: 600; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-text); text-decoration: none; }
+
 .updates { display: flex; flex-direction: column; border-top: 1px solid var(--line); max-width: 860px; }
 .update { border-bottom: 1px solid var(--line); padding: 18px 0; display: flex; flex-direction: column; gap: 4px; }
 .update time { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-text); }
@@ -88,6 +103,14 @@
   .row .who-handle { display: none; }
   .row .c-pts { font-size: 17px; }
   .card { padding: 20px 16px; }
+  .share { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .share-label, .share-x, .share-said { grid-column: 1 / -1; }
+  .share .btn { height: 44px; padding: 0 8px; font-size: 14px; }
+  .share-said:empty { display: none; }
+  .card.invited { padding-top: 24px; }
+  .card.invited::before, .card.invited::after { width: 14px; height: 14px; }
+  .card.invited::before { top: 6px; left: 6px; }
+  .card.invited::after { bottom: 6px; right: 6px; }
 }
 @media (min-width: 761px) { .who-sub { display: none; } }
 
