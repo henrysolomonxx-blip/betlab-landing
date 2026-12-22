@@ -54,6 +54,8 @@
     img.alt = label === '' ? '' : TB.NAMES[design]; img.decoding = 'async';
     return img;
   }
+  const TL = window.TournamentLive || null;
+  const capperLink = (cls, r) => { if (!TL || !r) return el('span', cls, r?.name); const a = el('a', cls, r.name); a.href = TL.pathOf(r); return a; };
   const ordinal = (n) => { const t = n % 100; return `${n}${t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`; };
 
   // The top three, second and third either side of first. It needs three cappers
@@ -81,7 +83,7 @@
       const size = i === 0 && !level ? 256 : 184;
       step.append(canvas, avatar(r.name, who.photo));
       const text = el('div', 'step-text');
-      text.append(el('span', 'step-place', design === 'champion' ? 'Champion' : `${tied ? 'Tied ' : ''}${ordinal(r.place)}`), el('span', 'step-name', r.name));
+      text.append(el('span', 'step-place', design === 'champion' ? 'Champion' : `${tied ? 'Tied ' : ''}${ordinal(r.place)}`), capperLink('step-name', r));
       const h = handleOf(who.x);
       if (h) { const a = el('a', 'who-handle', `@${h}`); a.href = `https://x.com/${h}`; a.rel = 'noopener nofollow'; a.target = '_blank'; text.append(a); }
       text.append(el('span', `step-pts${r.score < 0 ? ' neg' : ''}`, signed(r.score)), el('span', 'step-rec', `${r.wins}-${r.losses}`));
@@ -126,9 +128,9 @@
       const pos = el('span', 'c-pos'); pos.append(el('b', '', String(r.place)));
       if (typeof r.move === 'number') pos.append(el('span', `move ${r.move > 0 ? 'up' : r.move < 0 ? 'down' : 'flat'}`, r.move > 0 ? `▲${r.move}` : r.move < 0 ? `▼${-r.move}` : '–'));
       const whoBox = el('span', 'c-who'); whoBox.append(TB ? badgeStill(TB.designOf(r, data.final === true), 58) : avatar(r.name, who.photo));
-      const text = el('span', 'who-text'); text.append(el('span', 'who-name', r.name));
+      const text = el('span', 'who-text'); text.append(capperLink('who-name', r));
       const h = handleOf(who.x); if (h) text.append(el('span', 'who-handle', `@${h}`));
-      const picksWord = min && !r.qualified ? `${r.picks}/${min} picks` : `${r.picks} picks`;
+      const picksWord = min && !r.qualified ? `${r.picks}/${min}` : `${r.picks} picks`;
       // A late entrant: the rules count their picks from the day they entered.
       const late = r.from_day ? ` · from ${dayWords(r.from_day)}` : '';
       text.append(el('span', 'who-sub', `${r.wins}-${r.losses} · ${picksWord}${late}`));
@@ -137,7 +139,8 @@
       for (const f of (r.form || []).slice(0, 5).reverse()) form.append(el('i', `dot ${f === 'W' ? 'w' : f === 'L' ? 'l' : ''}`));
       const picks = el('span', 'c-picks', String(r.picks)); if (min && !r.qualified) picks.append(el('small', '', `/${min}`));
       li.append(pos, whoBox, form, el('span', 'c-rec', `${r.wins}-${r.losses}`), picks, el('span', `c-pts ${r.score < 0 ? 'neg' : 'pos'}`, signed(r.score)));
-      rows.append(li);
+      if (TL) li.append(TL.star(r.user_id, r.name));
+      li.dataset.id = r.user_id; rows.append(li);
     }
     $('board').hidden = data.standings.length === 0;
     const bits = [];
@@ -170,7 +173,7 @@
       const card = el('article', 'card invited');
       const seal = el('div', 'seal'); seal.append(el('span', '', 'Invited capper'), el('span', '', `Field of ${ids.length}`)); card.append(seal);
       const top = el('div', 'card-top'); top.append(who.photo || !TB ? avatar(name, who.photo) : badgeStill('capper', 92));
-      const t = el('div', 'who-text'); t.append(el('h3', '', name));
+      const t = el('div', 'who-text'); const h3 = el('h3'); h3.append(r ? capperLink('', r) : name); t.append(h3);
       const h = handleOf(who.x);
       if (h) { const a = el('a', 'who-handle', `@${h}`); a.href = `https://x.com/${h}`; a.rel = 'noopener nofollow'; a.target = '_blank'; t.append(a); }
       top.append(t); card.append(top);
@@ -239,7 +242,7 @@
     return posts.map((p, i) => `${i + 1}/${posts.length}\n${p}`).join('\n\n— — —\n\n');
   }
   function capperText(r, who, data, field) {
-    return `${tagOf(r, who)} is #${r.place} of ${field} in the BetLab Founding Invitational.\n\n${r.wins}-${r.losses} · ${signed(r.score)} points · ${stage(data)}\n\nInvite only. Every pick scored against the odds, in public.\n${PAGE}`;
+    return `${tagOf(r, who)} is #${r.place} of ${field} in the BetLab Founding Invitational.\n\n${r.wins}-${r.losses} · ${signed(r.score)} points · ${stage(data)}\n\nInvite only. Every pick scored against the odds, in public.\n${TL ? `https://betlab.us${TL.pathOf(r)}` : PAGE}`;
   }
 
   // The pictures: 1200 x 675, the size X shows without cropping.
@@ -318,23 +321,165 @@
 
   const getJson = (url) => fetch(url, { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
 
+  // Followed cappers at the top of the board, with what changed since this
+  // browser's last visit. With nobody followed: the changes worth knowing.
+  let base = null;
+  function changeWords(d, leading) {
+    const bits = [];
+    if (d.up && !leading) bits.push(`${d.up > 0 ? 'up' : 'down'} ${Math.abs(d.up)}`);
+    if (d.wins || d.losses) bits.push(`${Math.max(0, d.wins)}-${Math.max(0, d.losses)}`);
+    if (d.points) bits.push(`${signed(d.points)} points`);
+    return bits.join(' · ');
+  }
+  function watch(data) {
+    const box = $('watch'); box.textContent = '';
+    box.hidden = !TL || !data.standings.length; if (box.hidden) return;
+    const mine = data.standings.filter((r) => TL.isFollowed(r.user_id));
+    const gone = base ? ago(new Date(base.at).toISOString()) : '';
+    const lead = TL.newLeader(base, data.standings);
+    let rows = mine;
+    if (!mine.length && base) {
+      const best = data.standings.map((r) => [r, TL.since(base, r)?.points || 0]).sort((a, b) => b[1] - a[1])[0];
+      rows = [...new Set([lead, best && best[1] > 0 ? best[0] : null].filter(Boolean))];
+    }
+    const head = el('div', 'watch-head'); head.append(el('b', '', mine.length ? 'Your cappers' : base ? 'Since your last visit' : 'Follow a capper'));
+    if (base) head.append(el('span', '', mine.length ? `Changes since ${gone}` : gone));
+    box.append(head);
+    if (rows.length) {
+      const list = el('ul');
+      for (const r of rows) {
+        const li = el('li'); const d = TL.since(base, r); const words = d ? changeWords(d, r === lead) : '';
+        const text = el('span', 'watch-text'); text.append(capperLink('watch-name', r));
+        text.append(el('span', 'watch-change', r === lead ? `New leader${words ? ` · ${words}` : ''}` : words || (d ? 'No change' : `${r.wins}-${r.losses}`)));
+        li.append(el('b', 'watch-place', ordinal(r.place)), text, el('span', `watch-pts${r.score < 0 ? ' neg' : ''}`, signed(r.score)), TL.star(r.user_id, r.name));
+        list.append(li);
+      }
+      box.append(list);
+    }
+    if (mine.length && lead && !mine.includes(lead)) { const p = el('p', 'watch-note', 'New leader: '); p.append(capperLink('', lead)); box.append(p); }
+    if (!mine.length) box.append(el('p', 'watch-note', `${base && !rows.length ? 'Nothing has changed. ' : ''}Tap a star to follow a capper and see what changed each time you come back.`));
+  }
+
+  // ---- one capper's page -----------------------------------------------------
+  let stopBadge = null;
+  function standing(r, data) {
+    const min = Number(data.league.min_picks) || 0; const all = data.standings; const i = all.indexOf(r);
+    const bits = [];
+    if (min && !r.qualified) bits.push(data.final ? `Not qualified: ${r.picks} of ${min} picks settled.` : `${r.picks} of ${min} picks settled. ${min - r.picks} more to qualify.`);
+    if (r.picks > 0 && !data.final) {
+      const above = all[i - 1]; const below = all.slice(i + 1).find((x) => x.place > r.place && x.picks > 0);
+      // Someone qualified can rank above a higher score, so only name a gap that is one.
+      if (r.place > 1 && above && above.score > r.score && above.place < r.place) bits.push(`${TL.round1(above.score - r.score)} points behind ${above.name}.`);
+      else if (r.place === 1 && below && r.score > below.score && all.filter((x) => x.place === 1).length === 1) bits.push(`${TL.round1(r.score - below.score)} points ahead of ${below.name}.`);
+    }
+    return bits.join(' ');
+  }
+  function capperPage(data, roster, days) {
+    const key = location.pathname.replace(/\/$/, '').slice(-6);
+    const r = data.standings.find((x) => String(x.user_id).slice(-6) === key);
+    if (!r) { location.replace('/invitational'); return; }
+    const who = roster[r.user_id] || {}; const field = data.standings.length;
+    const top = $('capper-top'); if (stopBadge) { stopBadge(); stopBadge = null; } top.textContent = '';
+    if (TB) {
+      const design = TB.designOf(r, data.final === true);
+      const canvas = el('canvas', 'tbadge'); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', TB.NAMES[design]);
+      top.append(canvas); stopBadge = TB.live(canvas, design, Math.round(300 * DPR));
+    }
+    const text = el('div', 'capper-text');
+    text.append(el('div', 'eyebrow', 'Invited capper'), el('h1', '', r.name));
+    const h = handleOf(who.x);
+    if (h) { const a = el('a', 'who-handle', `@${h}`); a.href = `https://x.com/${h}`; a.rel = 'noopener nofollow'; a.target = '_blank'; text.append(a); }
+    if (who.bio) text.append(el('p', 'soft', String(who.bio).slice(0, 220)));
+    const facts = el('div', 'capper-facts');
+    const fact = (v, l) => { const d = el('div'); d.append(el('b', '', v), el('span', '', l)); facts.append(d); return d; };
+    fact(r.picks > 0 ? ordinal(r.place) : '–', `of ${field}`); fact(signed(r.score), 'points'); fact(`${r.wins}-${r.losses}`, 'record');
+    const form = fact('', 'last 5').firstChild; form.className = 'c-form';
+    form.setAttribute('aria-label', (r.form || []).join(' ') || 'No results yet'); form.setAttribute('role', 'img');
+    if (!(r.form || []).length) form.textContent = '–';
+    for (const f of (r.form || []).slice(0, 5).reverse()) form.append(el('i', `dot ${f === 'W' ? 'w' : f === 'L' ? 'l' : ''}`));
+    text.append(facts);
+    const say = standing(r, data); if (say) text.append(el('p', 'capper-say', say));
+    const d = base && TL.since(base, r); const words = d ? changeWords(d) : '';
+    if (words) text.append(el('p', 'capper-since', `Since your last visit: ${words}`));
+    const acts = el('div', 'capper-acts');
+    acts.append(TL.star(r.user_id, r.name, true));
+    const x = el('a', 'btn', 'Post on X'); x.href = xIntent(capperText(r, who, data, field)); x.target = '_blank'; x.rel = 'noopener'; acts.append(x);
+    const pic = el('button', 'btn ghost', 'Save card'); pic.type = 'button';
+    pic.addEventListener('click', async () => { await fontsReady(); savePicture(capperPicture(r, who, data, field), 'betlab-invitational-capper.png', pic); }); acts.append(pic);
+    text.append(acts);
+    const card = el('a', 'capper-card', 'See their BetLab card'); card.href = `/c/${r.user_id}`; text.append(card);
+    top.append(text); top.hidden = false;
+    document.title = `${r.name} · The BetLab Founding Invitational`;
+    const bits = data.updated_at ? `${data.final ? 'Final standings, certified' : 'Updated'} ${ago(data.updated_at)}.` : '';
+    $('updated').textContent = bits;
+
+    // The saved days, then where they stand now.
+    const today = etToday();
+    const points = days.filter((x) => x.day < today && Array.isArray(x.rows?.[r.user_id])).map((x) => { const [place, score, w, l] = x.rows[r.user_id]; return { label: dayWords(x.day), place, score, w, l }; });
+    if (r.picks > 0) points.push({ label: data.final ? 'Final' : 'Now', place: r.place, score: r.score, w: r.wins, l: r.losses });
+    $('days').hidden = !points.length;
+    const drawn = points.length > 1; $('chart').hidden = !drawn; $('chart-none').hidden = drawn; $('day-table').hidden = !drawn;
+    if (drawn) {
+      TL.chart($('chart'), points, field, ordinal);
+      const body = $('day-rows'); body.textContent = '';
+      for (const p of [...points].reverse()) { const tr = el('tr'); for (const v of [p.label, ordinal(p.place), `${p.w}-${p.l}`, signed(p.score)]) tr.append(el('td', '', v)); body.append(tr); }
+    }
+    const i = data.standings.indexOf(r); const nav = $('capper-next'); nav.textContent = '';
+    for (const [n, label] of [[data.standings[i - 1], 'Above'], [data.standings[i + 1], 'Below']]) {
+      if (!n) continue;
+      const a = el('a', 'near'); a.href = TL.pathOf(n); a.append(el('span', '', label), el('b', '', n.name), el('span', 'near-pts', signed(n.score))); nav.append(a);
+    }
+    nav.hidden = !nav.children.length;
+  }
+
+  const onCapper = document.body.dataset.page === 'capper';
   async function start() {
     const info = await getJson('/inv-data/roster.json').catch(() => ({}));
     const roster = info.cappers || {};
     joinLinks(info.launched === true);
-    updates(info.updates);
-    try {
-      const data = await getJson('/api/invitational');
-      if (!data || !data.league || !Array.isArray(data.standings)) throw new Error('shape');
+    if (!onCapper) { updates(info.updates); if (TL) TL.tryPick($('try')); }
+    let data = null; let days = []; let shown = ''; let asked = 0;
+    const draw = () => {
+      if (TL && data.league.code) base = TL.visit(data.league.code, data.standings);
+      if (onCapper) { capperPage(data, roster, days); return; }
       hero(data.league, Math.max(data.standings.length, Object.keys(roster).length), data.final === true);
-      podium(data, roster);
       board(data, roster);
+      if (shown === JSON.stringify([data.standings, data.final])) return;
+      podium(data, roster);
+      watch(data);
       cards(data, roster);
       shareBar(data, roster);
-    } catch (_) {
+    };
+    async function load() {
+      asked = Date.now();
+      const [next, past] = await Promise.all([getJson('/api/invitational'), onCapper ? getJson('/api/invitational/history').catch(() => ({})) : null]);
+      if (!next || !next.league || !Array.isArray(next.standings)) throw new Error('shape');
+      data = next; if (past && Array.isArray(past.days)) days = past.days;
+      const now = JSON.stringify([data.standings, data.final]);
+      if (onCapper && shown === now) return;
+      const was = slots(); draw(); if (shown) slide(was); shown = now;
+    }
+    try { await load(); } catch (_) {
+      if (data) throw _;
+      if (onCapper) { $('updated').textContent = 'The standings are taking a moment. Check back shortly.'; return; }
       $('updated').textContent = info.starts_day ? 'Standings open when the tournament starts.' : 'The standings are taking a moment. Check back shortly.';
       if (info.starts_day && info.ends_day) hero({ starts_day: info.starts_day, ends_day: info.ends_day }, Object.keys(roster).length, false);
       cards({ standings: [] }, roster);
+      return;
+    }
+    if (TL && !onCapper) TL.onFollow(() => watch(data));
+    // An open page keeps itself current: every 5 minutes, and on coming back to it.
+    const again = () => { if (!document.hidden && Date.now() - asked > 290000 && !data.final) load().catch(() => {}); };
+    setInterval(again, 60000); document.addEventListener('visibilitychange', again);
+  }
+
+  // When the board changes while someone is looking, rows slide to their new place.
+  const slots = () => new Map([...document.querySelectorAll('#rows .row')].map((n) => [n.dataset.id, n.offsetTop]));
+  function slide(was) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (const n of document.querySelectorAll('#rows .row')) {
+      const from = was.get(n.dataset.id); const by = from == null ? 0 : from - n.offsetTop;
+      if (by) n.animate([{ transform: `translateY(${by}px)` }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
   }
   start();
