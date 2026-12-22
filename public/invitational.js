@@ -44,6 +44,43 @@
     return wrap;
   }
 
+  // Tournament badges: their own set, separate from the ladder's rank badges.
+  // What a capper wears follows the board: Leader, Podium (2nd, 3rd), Top ten,
+  // Qualified, Invited. Champion replaces Leader only on certified standings.
+  const TIERS = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'sharp', 'legend', 'goat'];
+  const tierKey = (t) => { const k = String(t || '').toLowerCase(); return TIERS.includes(k) ? k : null; };
+  const KIND = 'crest';
+  function levelOf(r, final) {
+    if (!r || !r.picks || (final && !r.qualified)) return 'invited';
+    if (r.place === 1) return final ? 'champion' : 'leader';
+    if (r.place <= 3) return 'podium';
+    if (r.place <= 10) return 'ten';
+    return r.qualified ? 'qualified' : 'invited';
+  }
+  function tourBadge(r, final, size, bare) {
+    const wrap = el('span', 'tbadge'); const lv = levelOf(r, final);
+    wrap.setAttribute('role', 'img'); wrap.setAttribute('aria-label', `${window.TB.LV[lv].n} badge`);
+    wrap.innerHTML = window.TB.svg(KIND, lv, lv === 'invited' ? '' : Number(r.place), size, bare);
+    return wrap;
+  }
+  // The top three, once three cappers have a settled pick: second, first, third.
+  function podium(data, roster) {
+    const box = $('podium'); box.textContent = '';
+    const top = data.standings.filter((r) => r.picks > 0).slice(0, 3);
+    box.hidden = top.length < 3;
+    if (top.length < 3) return;
+    for (const i of [1, 0, 2]) {
+      const r = top[i]; const who = roster[r.user_id] || {};
+      const step = el('div', `step p${i + 1}`);
+      step.append(tourBadge(r, data.final === true, 300));
+      step.append(el('span', 'step-name', r.name));
+      const h = handleOf(who.x); if (h) step.append(el('span', 'who-handle', `@${h}`));
+      step.append(el('span', `step-pts ${r.score < 0 ? 'neg' : ''}`, signed(r.score)));
+      step.append(el('span', 'step-rec', `${r.wins}-${r.losses}`));
+      box.append(step);
+    }
+  }
+
   function joinLinks(launched) {
     for (const a of document.querySelectorAll('[data-join]')) {
       const base = launched ? 'https://app.betlab.us/' : '/#join';
@@ -77,8 +114,9 @@
       const li = el('li', `row${r.place === 1 && r.picks > 0 ? ' lead' : ''}${data.final && !r.qualified ? ' out' : ''}`);
       const pos = el('span', 'c-pos'); pos.append(el('b', '', String(r.place)));
       if (typeof r.move === 'number') pos.append(el('span', `move ${r.move > 0 ? 'up' : r.move < 0 ? 'down' : 'flat'}`, r.move > 0 ? `▲${r.move}` : r.move < 0 ? `▼${-r.move}` : '–'));
-      const whoBox = el('span', 'c-who'); whoBox.append(avatar(r.name, who.photo));
+      const whoBox = el('span', 'c-who'); whoBox.append(tourBadge(r, data.final === true, 60, true));
       const text = el('span', 'who-text'); text.append(el('span', 'who-name', r.name));
+
       const h = handleOf(who.x); if (h) text.append(el('span', 'who-handle', `@${h}`));
       const picksWord = min && !r.qualified ? `${r.picks}/${min} picks` : `${r.picks} picks`;
       // A late entrant: the rules count their picks from the day they entered.
@@ -117,7 +155,7 @@
       const name = r?.name || who.name; if (!name) continue;
       const card = el('article', 'card invited');
       const seal = el('div', 'seal'); seal.append(el('span', '', 'Invited capper'), el('span', '', `Field of ${ids.length}`)); card.append(seal);
-      const top = el('div', 'card-top'); top.append(avatar(name, who.photo));
+      const top = el('div', 'card-top'); top.append(who.photo ? avatar(name, who.photo) : tourBadge(r, data.final === true, 104));
       const t = el('div', 'who-text'); t.append(el('h3', '', name));
       const h = handleOf(who.x);
       if (h) { const a = el('a', 'who-handle', `@${h}`); a.href = `https://x.com/${h}`; a.rel = 'noopener nofollow'; a.target = '_blank'; t.append(a); }
@@ -127,6 +165,7 @@
       const stats = el('div', 'card-stats');
       const stat = (v, l) => { const d = el('div'); d.append(el('b', '', v), el('span', '', l)); return d; };
       stats.append(stat(r ? `#${r.place}` : '–', 'Place'), stat(r ? signed(r.score) : '–', 'Points'), stat(r?.tier || '–', 'BetLab rank'));
+      if (r && tierKey(r.tier)) stats.lastChild.firstChild.className = `t-${tierKey(r.tier)}`;
       card.append(stats);
       const links = el('div', 'card-links');
       if (/^[A-Za-z0-9_-]{6,64}$/.test(id)) { const a = el('a', '', 'BetLab card'); a.href = `/c/${id}`; links.append(a); }
@@ -275,6 +314,7 @@
       const data = await getJson('/api/invitational');
       if (!data || !data.league || !Array.isArray(data.standings)) throw new Error('shape');
       hero(data.league, Math.max(data.standings.length, Object.keys(roster).length), data.final === true);
+      podium(data, roster);
       board(data, roster);
       cards(data, roster);
       shareBar(data, roster);

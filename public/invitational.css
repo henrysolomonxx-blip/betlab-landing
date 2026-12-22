@@ -61,6 +61,28 @@
 .card-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .card-links a { min-height: 44px; display: inline-flex; align-items: center; font-family: var(--head); font-weight: 600; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
 
+/* Tournament badges */
+.tbadge { flex: none; display: block; line-height: 0; }
+.tbadge svg { width: 100%; height: 100%; display: block; }
+.row .tbadge { width: 58px; height: 58px; margin: -2px 0; }
+.card .tbadge { width: 104px; height: 104px; margin: -8px -10px; }
+
+/* The top three */
+.podium { display: grid; grid-template-columns: 1fr 1.25fr 1fr; align-items: end; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: -20px; }
+.step { background: #000; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 18px 12px 20px; min-width: 0; height: 100%; justify-content: flex-end; }
+.step.p1 { background: radial-gradient(90% 80% at 50% 0%, rgba(245, 166, 35, 0.2), #000 70%); padding-top: 26px; }
+.step .tbadge { width: 176px; height: 176px; }
+.step.p1 .tbadge { width: 256px; height: 256px; margin-top: -8px; }
+.step .avatar { width: 72px; height: 82px; margin-bottom: 8px; }
+.step-place { font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.step.p1 .step-place { color: var(--gold-text); }
+.step-name { max-width: 100%; font-family: var(--head); font-weight: 700; font-size: 26px; letter-spacing: 0.03em; text-transform: uppercase; line-height: 1.05; overflow-wrap: anywhere; }
+.step.p1 .step-name { font-size: 38px; }
+.step-pts { font-family: var(--mono); font-weight: 700; font-size: 22px; margin-top: 4px; }
+.step.p1 .step-pts { font-size: 30px; color: var(--gold-text); }
+.step-pts.neg { color: var(--muted); }
+.step-rec { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+
 /* Share the board */
 .share { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
 .share-label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
@@ -103,6 +125,16 @@
   .row .who-handle { display: none; }
   .row .c-pts { font-size: 17px; }
   .card { padding: 20px 16px; }
+  .row .tbadge { width: 50px; height: 50px; }
+  .step { padding: 12px 6px 14px; }
+  .step .tbadge { width: 104px; height: 104px; }
+  .step.p1 .tbadge { width: 142px; height: 142px; margin-top: 0; }
+  .step-name { font-size: 15px; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step.p1 .step-name { font-size: 21px; }
+  .step .who-handle { max-width: 100%; }
+  .step-pts { font-size: 15px; }
+  .step.p1 .step-pts { font-size: 19px; }
+  .step-rec, .step .who-handle { font-size: 10.5px; }
   .share { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .share-label, .share-x, .share-said { grid-column: 1 / -1; }
   .share .btn { height: 44px; padding: 0 8px; font-size: 14px; }
