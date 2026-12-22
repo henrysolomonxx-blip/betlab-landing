@@ -44,6 +44,52 @@
     return wrap;
   }
 
+  // Tournament badges (public/tournament-badges.js): their own set, separate from
+  // the Ladder's rank badges. If that file fails to load the page keeps working
+  // with initials, as before.
+  const TB = window.TournamentBadge || null;
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+  function badgeStill(design, size, label) {
+    const img = el('img', 'tbadge'); img.src = TB.still(design, Math.round(size * DPR)); img.width = size; img.height = size;
+    img.alt = label === '' ? '' : TB.NAMES[design]; img.decoding = 'async';
+    return img;
+  }
+  const ordinal = (n) => { const t = n % 100; return `${n}${t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`; };
+
+  // The top three, second and third either side of first. It needs three cappers
+  // with a settled pick; once certified, only cappers who qualified stand on it.
+  let stopPodium = [];
+  function podium(data, roster) {
+    const box = $('podium');
+    for (const stop of stopPodium) stop();
+    stopPodium = []; box.textContent = '';
+    const final = data.final === true;
+    const top = data.standings.filter((r) => r.picks > 0 && (!final || r.qualified)).slice(0, 3);
+    box.hidden = !TB || top.length < (final ? 1 : 3);
+    $('podium-note').hidden = box.hidden || final;
+    if (box.hidden) return;
+    // Sharing first place means the same badge at the same size.
+    const level = top.length > 1 && top[0].place === top[1].place;
+    box.className = `podium n${top.length}${level ? ' level' : ''}`;
+    // Read in order (first, second, third); CSS puts first in the middle.
+    top.forEach((r, i) => {
+      const who = roster[r.user_id] || {};
+      const design = TB.designOf(r, final);
+      const tied = data.standings.filter((x) => x.place === r.place && x.picks > 0).length > 1;
+      const step = el('li', `step p${i + 1}${r.place === 1 ? ' first' : ''}`);
+      const canvas = el('canvas', 'tbadge'); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', TB.NAMES[design]);
+      const size = i === 0 && !level ? 256 : 184;
+      step.append(canvas, avatar(r.name, who.photo));
+      const text = el('div', 'step-text');
+      text.append(el('span', 'step-place', design === 'champion' ? 'Champion' : `${tied ? 'Tied ' : ''}${ordinal(r.place)}`), el('span', 'step-name', r.name));
+      const h = handleOf(who.x);
+      if (h) { const a = el('a', 'who-handle', `@${h}`); a.href = `https://x.com/${h}`; a.rel = 'noopener nofollow'; a.target = '_blank'; text.append(a); }
+      text.append(el('span', `step-pts${r.score < 0 ? ' neg' : ''}`, signed(r.score)), el('span', 'step-rec', `${r.wins}-${r.losses}`));
+      step.append(text); box.append(step);
+      stopPodium.push(TB.live(canvas, design, Math.round(size * DPR)));
+    });
+  }
+
   function joinLinks(launched) {
     for (const a of document.querySelectorAll('[data-join]')) {
       const base = launched ? 'https://app.betlab.us/' : '/#join';
@@ -77,7 +123,7 @@
       const li = el('li', `row${r.place === 1 && r.picks > 0 ? ' lead' : ''}${data.final && !r.qualified ? ' out' : ''}`);
       const pos = el('span', 'c-pos'); pos.append(el('b', '', String(r.place)));
       if (typeof r.move === 'number') pos.append(el('span', `move ${r.move > 0 ? 'up' : r.move < 0 ? 'down' : 'flat'}`, r.move > 0 ? `▲${r.move}` : r.move < 0 ? `▼${-r.move}` : '–'));
-      const whoBox = el('span', 'c-who'); whoBox.append(avatar(r.name, who.photo));
+      const whoBox = el('span', 'c-who'); whoBox.append(TB ? badgeStill(TB.designOf(r, data.final === true), 58) : avatar(r.name, who.photo));
       const text = el('span', 'who-text'); text.append(el('span', 'who-name', r.name));
       const h = handleOf(who.x); if (h) text.append(el('span', 'who-handle', `@${h}`));
       const picksWord = min && !r.qualified ? `${r.picks}/${min} picks` : `${r.picks} picks`;
@@ -104,7 +150,11 @@
       list.append(el('li', '', `${x.name}: "${x.pick}"${x.day ? ` (${dayWords(x.day)})` : ''} was left out. ${x.reason}`));
     }
     $('rulings-box').hidden = list.children.length === 0;
-    if (min && !data.final && data.standings.length) { $('board-note').hidden = false; $('board-note').textContent = `A capper needs ${min} settled picks to place in the final standings. Open picks are never shown.`; }
+    if (min && !data.final && data.standings.length) { $('board-note').hidden = false; 
+      // Qualified cappers rank above the rest, so the first to reach the minimum
+      // can pass someone with more points. Say so on the days it can be seen.
+      const mixed = data.standings.some((r) => r.qualified) && data.standings.some((r) => !r.qualified && r.picks > 0);
+      $('board-note').textContent = `A capper needs ${min} settled picks to place in the final standings.${mixed ? ` Cappers who have reached ${min} rank first.` : ''} Open picks are never shown.`; }
   }
 
   function cards(data, roster) {
@@ -117,7 +167,7 @@
       const name = r?.name || who.name; if (!name) continue;
       const card = el('article', 'card invited');
       const seal = el('div', 'seal'); seal.append(el('span', '', 'Invited capper'), el('span', '', `Field of ${ids.length}`)); card.append(seal);
-      const top = el('div', 'card-top'); top.append(avatar(name, who.photo));
+      const top = el('div', 'card-top'); top.append(who.photo || !TB ? avatar(name, who.photo) : badgeStill('capper', 92));
       const t = el('div', 'who-text'); t.append(el('h3', '', name));
       const h = handleOf(who.x);
       if (h) { const a = el('a', 'who-handle', `@${h}`); a.href = `https://x.com/${h}`; a.rel = 'noopener nofollow'; a.target = '_blank'; t.append(a); }
@@ -275,6 +325,7 @@
       const data = await getJson('/api/invitational');
       if (!data || !data.league || !Array.isArray(data.standings)) throw new Error('shape');
       hero(data.league, Math.max(data.standings.length, Object.keys(roster).length), data.final === true);
+      podium(data, roster);
       board(data, roster);
       cards(data, roster);
       shareBar(data, roster);
