@@ -184,6 +184,251 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
       });
     });
   }
+  // Mirrored metal vanes. Fixed-length tip arrays let the existing promotion
+  // tween unfold each blade from behind the shield, including on skipped ranks.
+  // Each pair is distance from centre, height in the 512-unit artboard.
+  var VANES = {
+    bronze:   ['#ff883c', '#852906', [140,180, 140,240, 140,300, 140,340]],
+    silver:   ['#d6efff', '#455e7e', [193,128, 183,213, 140,300, 140,340]],
+    gold:     ['#ffb51d', '#a33c04', [220,100, 211,188, 194,270, 140,340]],
+    platinum: ['#54faff', '#1451dc', [185,61, 227,146, 222,330, 188,405]],
+    diamond:  ['#42eaff', '#4933ef', [191,40, 245,119, 226,250, 203,389]],
+    sharp:    ['#acff1a', '#2c7311', [248,84, 204,204, 246,220, 192,394]],
+    legend:   ['#ffbc38', '#9a1259', [220,59, 246,128, 227,219, 203,313]],
+    goat:     ['#ffb222', '#973506', [247,141, 245,219, 224,304, 182,420]]
+  };
+
+  // Lead with the two edges, then give one inner surface a turn.
+  function advanceLight(b) {
+    if (!b.live || b.morph || b.sheenT >= 0 || b.fin) {
+      b.light = null;
+      b.nextLight = b.time + 1.5;
+      return;
+    }
+    if (b.light && b.time >= b.light.end) b.light = null;
+    if (b.time < b.nextLight) return;
+    if (b.lightTier !== b.tier) {
+      b.lightTier = b.tier;
+      b.lightBag = [];
+      b.edgeStep = 0;
+      b.collar = Math.floor(Math.random() * 7);
+    }
+    var target;
+    if (b.edgeStep === 0) {
+      b.firstEdge = Math.random() < .5 ? 'left' : 'right';
+      target = b.firstEdge;
+    } else if (b.edgeStep === 1) {
+      target = b.firstEdge === 'left' ? 'right' : 'left';
+    } else {
+      if (!b.lightBag.length) {
+        b.lightBag = ['rim', 'face'];
+        if (b.tier !== 'goat') b.lightBag.push('center');
+        if (b.tier === 'legend') b.lightBag.push('crown');
+      }
+      target = b.lightBag.splice(Math.floor(Math.random() * b.lightBag.length), 1)[0];
+    }
+    var edge = b.edgeStep !== 2;
+    b.edgeStep = (b.edgeStep + 1) % 3;
+    var duration = (edge ? 1.45 : .9) + Math.random() * .32;
+    b.light = { target: target, start: b.time, end: b.time + duration,
+      reverse: Math.random() < .4, facet: Math.floor(Math.random() * 5) };
+    if (edge && b.tier === 'goat') {
+      b.light.collar = b.collar;
+      b.collar = (b.collar + 3) % 7;
+    }
+    b.nextLight = b.light.end + 1.2 + Math.random() * .75;
+  }
+
+  function reflection(st, target) {
+    var light = st.light;
+    if (!light || light.target !== target) return null;
+    var p = clamp((st.time - light.start) / (light.end - light.start), 0, 1);
+    return light.reverse ? 1 - p : p;
+  }
+
+  function drawVanes(ctx, S, st) {
+    var v = S.vanes;
+    if (!v || v.tips[0] <= 159) return;
+    var light = P('#ffffff'), dark = P('#060814');
+
+    function face(points, fill, edge, width) {
+      ctx.beginPath(); poly(ctx, points);
+      ctx.fillStyle = fill; ctx.fill();
+      if (edge) { ctx.lineWidth = width; ctx.strokeStyle = edge; ctx.stroke(); }
+    }
+    for (var side = -1; side <= 1; side += 2) {
+      ctx.save();
+      ctx.translate(CX, 0); ctx.scale(side, 1);
+      ctx.lineJoin = 'round';
+      var metal = side < 0 ? v.left : v.right;
+      var ice = css(mix(metal, light, .72)), rim = css(metal);
+      var shade = css(mix(v.base, dark, .58));
+      for (var i = 3; i >= 0; i--) {
+        var x = v.tips[2*i], y = v.tips[2*i+1];
+        if (x <= 159) continue;
+        var rootY = 164 + i * 48, span = x - 150;
+        var top = [133, rootY], tip = [x,y], heel = [150 + span*.68, rootY+31];
+        var foot = [138,rootY+81], ridge = [150+span*.42,rootY+14];
+        var body = [top, tip, heel, foot];
+        var g = ctx.createLinearGradient(150, rootY+40, x, y);
+        g.addColorStop(0, shade); g.addColorStop(.26, css(v.base));
+        g.addColorStop(.52 + side*st.tilt[0]*.1, rim);
+        g.addColorStop(.82, ice); g.addColorStop(1, '#fff');
+        face(body, shade, '#060712', 9);
+        face(body, shade, rim, 3);
+        face([top,tip,ridge],g);
+        face([ridge,tip,heel],css(mix(v.base, dark, .18)));
+        face([foot,ridge,heel],g);
+        face([top,tip,[ridge[0],ridge[1]-7]], 'rgba(255,255,255,.16)');
+        face([tip,ridge,[ridge[0]+4,ridge[1]+5]],ice);
+        face([foot,heel,[heel[0]-4,heel[1]-3]],rim);
+        var wing = reflection(st, side < 0 ? 'left' : 'right');
+        if (wing != null && wing < .45 && i === st.light.facet % Math.min(4, S.level + 1)) {
+          ctx.save(); ctx.beginPath(); poly(ctx,body);ctx.clip();
+          // Sweep from this blade's visible tip toward its socket.
+          var pos = lerp(x + 15, 90, wing / .45);
+          var sheenBand = ctx.createLinearGradient(pos,y,pos+49,y+9);
+          sheenBand.addColorStop(0,'#ffffff00');sheenBand.addColorStop(.53,'#ffffffdf');sheenBand.addColorStop(1,'#ffffff00');
+          ctx.fillStyle=sheenBand;ctx.fillRect(90,0,220,480);ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  var CUTS = ['#ff8035','#bfe2ff','#ffb508','#26eaff','#bb78ff','#98ff12','#bd53ff','#ffbc1b'].map(P);
+  var pearl=P('#ffffff'), night=P('#07061b'), gilt=P('#ffc35b');
+  function aura(g,x,y,r,c,k) {
+    var z=g.createRadialGradient(x,y,0,x,y,r);
+    z.addColorStop(0,css(c,k));z.addColorStop(1,css(c,0));
+    g.fillStyle=z;g.fillRect(x-r,y-r,2*r,2*r);
+  }
+  // The cut has fixed dimensions. Only reflections travel across its facets.
+  function cut(g,x,y,r,stretch,c,phase,metal,grade) {
+    g.save();g.translate(x,y);g.scale(r,r*stretch);
+    var pts=[[0,-1],[.72,-.36],[.72,.28],[0,1],[-.72,.28],[-.72,-.36]];
+    function fill(p,col){g.beginPath();poly(g,p);g.fillStyle=css(col);g.fill()}
+    g.lineJoin='round';fill(pts,night);
+    g.strokeStyle='#090715';g.lineWidth=.48;g.stroke();
+    g.strokeStyle=css(metal);g.lineWidth=.28;g.stroke();
+    g.strokeStyle='#25142f';g.lineWidth=.1;g.stroke();
+    var inner=pts.map(function(p){return [p[0]*.55,p[1]*.54]});
+    for(var j=0;j<6;j++){
+      var n=(j+1)%6,z=[.12,.68,.54,.79,.36,.94][j];
+      fill([pts[j],pts[n],inner[n],inner[j]],mix(c,j%2?night:pearl,.24+.68*z));
+      fill([inner[j],inner[n],[0,.06]],mix(c,j<3?night:pearl,.09+.63*(1-z)));
+      if(grade>2)fill([pts[j],inner[j],inner[n]],mix(c,pearl,.06+.7*z*z))
+    }
+    if (phase == null) { g.restore(); return; }
+    // A moving reflection inside the crystal leaves the bezel untouched.
+    g.beginPath();poly(g,pts);g.clip();
+    var travel=phase * 2.8 - 1.4;
+    var gloss=g.createLinearGradient(travel-.48,0,travel+.48,.32);
+    gloss.addColorStop(0,'#ffffff00');gloss.addColorStop(.38,'#ffffff89');
+    gloss.addColorStop(.55,'#ffffffff');gloss.addColorStop(1,'#ffffff00');
+    g.fillStyle=gloss;g.fillRect(-1,-1,2,2);
+    g.restore();
+  }
+  function drawKeystone(g,S,st) {
+    var h=S.level, c=mix(CUTS[Math.floor(h)],CUTS[Math.ceil(h)],h%1);
+    g.save();g.globalAlpha*=1-S.horns;
+    cut(g,CX,S.chev[0].tip+32,13+h*1.45,1.13,c,reflection(st, "center"),S.vanes.left,h);
+    g.restore()
+  }
+  function gemstones(g,S,st) {
+    var h=S.level,t=st.time,p=st.progress||0,m=st.change||0,pi=Math.PI;
+    var col=mix(CUTS[Math.floor(h)],CUTS[Math.ceil(h)],h%1),q=clamp((p-.6)/.4,0,1);
+    var tone=mix(col,CUTS[Math.min(7,Math.floor(h)+1)],q*.48);
+    var amount=3+h*h*.58+q*9+Math.sin(pi*m)*68;
+    g.save();g.translate(CX,CY);
+    for(var i=0;i<amount;i++){
+      var phase=(rnd(i+2)+t*(.045+.06*rnd(i+5)))%1,a=rnd(i+20)*pi*2+t*.06;
+      var r=185+phase*122,x=r*Math.cos(a),y=r*Math.sin(a),k=Math.sin(pi*phase)*Math.min(1,amount-i);
+      if(i%11===0)star(g,x,y,k*8,tone,k);
+      else{g.fillStyle=css(i%4?tone:pearl,k*.9);g.fillRect(x,y,1+2*rnd(i+9),2+2*rnd(i))}
+    }
+    for(var side of [-1,1]){
+      g.save();g.scale(side,1);
+      var gem=mix(col,side===1?P('#fe53ff'):P('#46ecff'),clamp(1-Math.abs(h-4),0,1));
+      var sz=8+2.95*h;
+      var edge = reflection(st, side < 0 ? 'left' : 'right');
+      var phase = edge == null ? null : clamp((edge - .29) / .58, 0, 1);
+      cut(g,159,-5,sz,1.44,gem,phase,h>5?gilt:S.vanes.left,h);
+      if (phase != null) {
+        var shine = Math.pow(Math.sin(pi * phase), 3);
+        aura(g,159,-5,sz*1.65,pearl,.62*shine);
+        star(g,159+sz*.32,-5-sz*.58,(12+sz*.73)*shine,pearl,shine);
+      }
+      g.restore()
+    }
+    // Distinct reveals for the six earlier promotions.
+    if(m>0&&!st.ascend){
+      g.save();g.globalCompositeOperation='lighter';
+      var power=Math.sin(pi*m),z=clamp((m-.38)/.56,0,1);
+      if(st.target===1||st.target===2){
+        for(i=0;i<24;i++){
+          x=(rnd(i+61)-.5)*344;y=(m*530-267)+(rnd(i+9)-.5)*147;
+          if(st.target===1){var temp=x;x=y;y=temp}
+          star(g,x,y,(8+12*rnd(i))*power,st.target===1?pearl:gilt,power);
+          if(st.target===2){g.fillStyle=css(gilt,power*.7);g.fillRect(x,y-56,2,56)}
+        }
+      }else if(st.target===3||st.target===4){
+        for(i=0;i<32;i++){
+          g.rotate(2.4);
+          var reach=st.target===3?258-208*m:84+z*(150+68*rnd(i));
+          var cm=st.target===3?CUTS[3]:[CUTS[6],CUTS[3],pearl][i%3];
+          g.beginPath();poly(g,[[reach,0],[reach+37,4],[reach+9,10]]);
+          g.fillStyle=css(cm,power*.76);g.fill()
+        }
+      }else if(st.target===6){
+        for(i=0;i<24;i++){
+          a=i*pi/12+4*m;r=235-210*m;
+          star(g,Math.cos(a)*r,Math.sin(a)*r-157*m,9*power,i%2?gilt:CUTS[6],power)
+        }
+      }
+      g.restore()
+    }
+    if(h>=5.99 && (st.ascend||h===7||h===6&&p>=.90)){
+      var f=st.ascend?m:h===7?1:0;
+      // The stones stay inside the 512 slot, so they never cross the name under the badge.
+      var ORBIT=236;
+      var angle=t*1.13, fade=f===0?clamp(.35+(p-.9)*22,0,1):1;
+      g.save();g.globalAlpha*=fade;
+      if(f<.86){
+        g.lineWidth=1.4;g.strokeStyle=css(gilt,.36*clamp((.86-f)*3,0,1));g.beginPath();g.arc(0,0,ORBIT,0,2*pi);g.stroke()
+      }
+      for(i=0;i<7;i++){
+        // Arrivals are staggered in rank order, from bronze to legend.
+        var start=.16+i*.101, d=clamp((f-start)/.182,0,1),hit=(f-start-.182)/.065;
+        var tx=(i-3)*41,ty=184-Math.abs(tx)*.577;
+        a=angle-i*2*pi/7;
+        var fly=easeIO(clamp(d/.68,0,1)),drop=clamp((d-.68)/.32,0,1);
+        x=lerp(ORBIT*Math.cos(a),tx,fly);
+        y=lerp(ORBIT*Math.sin(a),ty-84,fly)-Math.sin(fly*pi)*104+84*drop*drop*drop;
+        if(f>.05&&d<1){
+          g.beginPath();g.arc(tx,ty,16,0,2*pi);g.fillStyle='#180f09';g.fill();g.strokeStyle='#ffce74';g.lineWidth=2;g.stroke()
+        }
+        var cc=CUTS[i];
+        if(d===0){
+          g.beginPath();g.arc(0,0,ORBIT,a-.25,a);g.strokeStyle=css(cc,.76);g.lineWidth=3;g.stroke()
+        }
+        aura(g,x,y,34,cc,.78);
+        var collar = null;
+        if (st.light && st.light.collar === i) {
+          collar = clamp((reflection(st, st.light.target) - .76) / .24, 0, 1);
+        }
+        cut(g,x,y,16,1,cc,collar,gilt,7);
+        if(st.ascend&&hit>=0&&hit<1){
+          g.save();g.translate(tx,ty);g.globalAlpha*=1-hit;
+          g.strokeStyle=css(gilt);g.lineWidth=3;g.beginPath();g.arc(0,0,17+hit*39,0,pi*2);g.stroke();
+          for(var j=0;j<12;j++){g.rotate(pi/6);g.fillStyle=css(j%2?pearl:cc);g.fillRect(15+hit*(30+24*rnd(j)),0,10,2)}
+          star(g,0,0,48*(1-hit),pearl,.96);g.restore()
+        }
+      }
+      g.restore()
+    }
+    g.restore()
+  }
   var SPEC = {};
   ORDER.forEach(function (n) {
     var t = TEX[n], x = ext(BASE, X[n]);
@@ -213,7 +458,9 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
     s.bw = t.bw; s.ba = t.ba; s.bs = t.bs.map(function (b) { return b.map(flat); });
     s.bS = t.bS; s.bC = t.bC; s.col = col; s.strip = t.strip.map(function (a) { return a.map(flat); });
     s.bars[0].col = bar[0]; s.bars[1].col = bar[1];
-    SPEC[n] = s;
+    var v = VANES[n];
+    s.vanes = { left: P(v[0]), right: P(n === 'diamond' ? '#ee75ff' : v[0]), base: P(v[1]), tips: v[2] };
+    s.level=ORDER.indexOf(n); SPEC[n] = s;
   });
   // a part that is switched off in one rank carries the next rank's colours, so it arrives already made of the right metal
   for (var oi = ORDER.length - 2; oi >= 0; oi--) {
@@ -541,7 +788,7 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
     for (var i = 0; i < CRY.length; i++) {
       var s = CRY[i], k = clamp(K[s[0]] * 1.2 - (i % 3) * .1, 0, 1); if (k < .02) continue;
       var an = s[3] * PI / 180, ux = Math.cos(an), uy = Math.sin(an), nx = -uy, ny = ux;
-      var L = s[4] * easeOut(k) * (1 + (st.still ? 0 : .025 * Math.sin(st.time * 1.6 + i))), W = s[5] * Math.min(1, k * 1.6);
+      var L = s[4] * easeOut(k), W = s[5] * Math.min(1, k * 1.6);
       var bx = s[1] - ux * 10, by = s[2] - uy * 10, LL = L + 10;
       var bl = [bx - nx * W * .36, by - ny * W * .36], br = [bx + nx * W * .36, by + ny * W * .36];
       var sl = [bx + ux * LL * .52 - nx * W * .5, by + uy * LL * .52 - ny * W * .5], sr = [bx + ux * LL * .52 + nx * W * .5, by + uy * LL * .52 + ny * W * .5];
@@ -645,17 +892,19 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
     ctx.restore();
   }
   var JEWELS = [[215.5, 41.2], [234.9, 39.5], [255.4, 36], [277.1, 39.5], [296.5, 41.2]];
-  function drawJewels(ctx, S, st) { // the crown's gems catch the light one after another (Legend)
+  function drawJewels(ctx, S, st) {
     if (S.fx.jewels < .5 || S.crown < .95 || st.still || st.crownDy) return;
-    var ph = st.time * 1.6, i = Math.floor(ph) % 8, f = Math.sin(PI * (ph - Math.floor(ph))); if (i > 4) return;
+    var ph = reflection(st, 'crown');
+    if (ph == null) return;
+    var i = st.light.facet, f = Math.sin(PI * ph);
     star(ctx, JEWELS[i][0], JEWELS[i][1], 10 * f, WHITE, f);
   }
   function drawEyes(ctx, S, st) { // the skull's eyes burn (GOAT)
     if (S.fx.eyes < .5 || S.horns < .95) return;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (var i = 0; i < 2; i++) {
-      var x = i ? 300.9 : 211.1, y = 107.7, r = 14 * (st.still ? 1 : .78 + .22 * Math.sin(st.time * 7 + i * 2) * Math.sin(st.time * 2.3));
-      var g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,240,170,.95)'); g.addColorStop(.35, 'rgba(255,150,20,.6)'); g.addColorStop(1, 'rgba(255,90,0,0)');
+      var x = i ? 300.9 : 211.1, y = 107.7, r = (st.still ? 14 : 17 + 10 * Math.sin(st.time * 3.2) + 2 * Math.sin(st.time * 9 + i));
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,240,170,.95)'); g.addColorStop(.35, 'rgba(255,150,20,.6)'); g.addColorStop(1, 'rgba(255,92,0,0)'); g.addColorStop(1, 'rgba(255,90,0,0)');
       ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     ctx.restore();
@@ -684,7 +933,7 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
   }
   // as RP nears the line, the next rank's signature piece starts to show through
   function tease(S, N, q, time) {
-    var w = q * (.26 + .06 * Math.sin(time * 3)), o = {}, k, i;
+    var w = q * .26, o = {}, k, i;
     for (k in S) o[k] = S[k];
     function grow(key, kk) { if (S[key][kk] < .02 && N[key][kk] > .02) { o[key] = blend(N[key], N[key], 0); o[key][kk] = N[key][kk] * w; } }
     grow('burst', 'k'); grow('aura', 'k'); if (o.aura !== S.aura) o.aura.k *= .5; grow('ring', 'k'); grow('bolt', 'k'); grow('drip', 'k'); grow('halo', 'a'); grow('spark', 'a');
@@ -695,7 +944,7 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
     for (i = 0; i < 4; i++) { if (c[g[i]] < .02 && n[g[i]] > .02) { cc[g[i]] = n[g[i]] * w * 1.5; ch = true; } else cc[g[i]] = c[g[i]]; }
     if (ch) o.cry = cc;
     if (S.crown < .02 && N.crown > .02) o.crown = w * .8;
-    if (S.horns < .02 && N.horns > .02) o.horns = w * .8;
+
     if (S.spark.a < .02 && N.spark.a > .02) o.stars = N.stars;
     return o;
   }
@@ -747,6 +996,7 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
     drawOrbit(ctx, S, st, heatC);
     ctx.restore();
 
+    drawVanes(ctx, S, st);
     drawFrame(ctx, S, st, heatC);
 
     // progress: the rim takes on the next rank's colour, clockwise from the top
@@ -773,6 +1023,7 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
       ctx.restore();
     }
 
+    drawKeystone(ctx, S, st);
     // bars and crosshair, then chevrons lowest first; parts that coincide are drawn once
     ctx.save(); ctx.translate(tx * 4, ty * 4);
     var drawn = [], b0 = S.bars[0], b1 = S.bars[1], r1;
@@ -786,16 +1037,19 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
     }
     ctx.restore();
 
-    // light passing over the metal
+    // Idle highlights stay local. Explicit win and promotion sweeps are shared.
+    var rim = reflection(st, 'rim'), face = reflection(st, 'face');
     var tiltA = clamp(Math.hypot(tx, ty) * .55, 0, .4), tiltPos = tx * .85 + ty * .5, q;
     ctx.save(); ctx.beginPath(); poly(ctx, inset(OUT, -S.outline.w)); poly(ctx, PLATE); ctx.clip('evenodd'); ctx.globalCompositeOperation = 'lighter';
+    if (rim != null) sheen(ctx, rim * 1.7 - .85, .24, .15);
     sheen(ctx, tiltPos - .12, tiltA, .26); if (st.sheen != null) sheen(ctx, st.sheen - .1, st.sheenA, .2);
     if (heat > .01) { ctx.fillStyle = css(hot, heat * .07); ctx.fillRect(0, 0, 512, 512); }
     ctx.restore();
     ctx.save(); ctx.translate(tx * 4, ty * 4); ctx.beginPath(); for (q = 0; q < drawn.length; q++) poly(ctx, drawn[q]); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
+    if (face != null && S.fx.prism <= .02) sheen(ctx, face * 1.4 - .7, .28, .15);
     sheen(ctx, tiltPos + .1, tiltA * 1.2, .22); if (st.sheen != null) sheen(ctx, st.sheen + .08, st.sheenA * 1.15, .18);
-    if (S.fx.prism > .02) { // a band of rainbow light crossing the gems
-      var pp0 = st.still ? .5 : ((time * .16) % 1.6) - .3, pg = ctx.createLinearGradient(CX - 240 + pp0 * 300, 100, CX - 60 + pp0 * 300, 400);
+    if (S.fx.prism > .02 && (st.still || face != null || st.sheen != null)) { // a band of rainbow light crossing the gems
+      var pp0 = st.still ? .5 : (face != null ? face : (st.sheen + 1.3) / 2.6) * 2.6 - .8, pg = ctx.createLinearGradient(CX - 240 + pp0 * 300, 100, CX - 60 + pp0 * 300, 400);
       for (q = 0; q < 7; q++) pg.addColorStop(q / 6, css(RB[q], (q === 0 || q === 6 ? 0 : .24) * S.fx.prism));
       ctx.fillStyle = pg; ctx.fillRect(0, 0, 512, 512);
     }
@@ -817,7 +1071,7 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
     drawJewels(ctx, S, st); drawEyes(ctx, S, st);
     drawBolts(ctx, S, st); drawArcs(ctx, S, st); drawStrike(ctx, S, st);
     ctx.restore();
-    drawParts(ctx, st.parts);
+    drawParts(ctx, st.parts);gemstones(ctx,S,st);
 
     // sparkles
     if (S.spark.a > .02) {
@@ -865,7 +1119,8 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
     this.morph = null; this.queue = [];
     this.rings = []; this.frags = []; this.parts = []; this.fin = null; this.full = !!opts.full;
     this.energy = 0; this.punch = 0; this.dim = 0;
-    this.sheenT = -1; this.nextSheen = 1.6 + Math.random() * 3;
+    this.sheenT = -1; this.lightBag = []; this.light = null;
+    this.nextLight = .25 + Math.random() * 1.35;
     this.onTier = opts.onTier || null; this.onStep = opts.onStep || null;
     this.res = opts.res || 2.2;
     this.resize();
@@ -887,6 +1142,7 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
   LB.next = function (name) { var i = ORDER.indexOf(name || this.tier); return ORDER[i + 1] || null; };
   LB.jump = function (name) {
     if (!SPEC[name]) return;
+    this.light = null; this.nextLight = this.time + .25 + Math.random() * 1.35;
     this.morph = null; this.queue = []; this.heat = 0; this.swell = 0; this.morphSheen = null; this.fin = null; this.tier = name; this.S = SPEC[name];
     if (this.onTier) this.onTier(name, 1);
     if (!this.live) this.paint();
@@ -894,7 +1150,7 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
   LB.setTier = function (name, dur) {
     if (!SPEC[name] || (name === this.tier && !this.morph)) return;
     if (this.morph) { this.queue.push([name, dur]); return; }
-    this.morph = { from: this.S, to: SPEC[name], name: name, t: 0, dur: dur || 2.6, fromName: this.tier, fired: false, ring: false };
+    this.morph = { from: this.S, to: SPEC[name], name: name, t: 0, dur: dur || (name === "goat" ? 8 : 2.6), fromName: this.tier, fired: false, ring: false };
   };
   LB.setProgress = function (p) { this.progress = clamp(p, 0, 1); };
   LB.setTilt = function (x, y) { this.tiltTarget = [clamp(x, -1, 1), clamp(y, -1, 1)]; };
@@ -935,8 +1191,8 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
     this.energy = Math.max(0, this.energy - dt * 1.6);
     this.punch = Math.max(0, this.punch - dt * 2.4);
     this.dim = Math.max(0, this.dim - dt * 1.3);
-    if (this.sheenT >= 0) { this.sheenT += dt / 1.1; if (this.sheenT > 1) { this.sheenT = -1; this.nextSheen = this.time + 4.5 + Math.random() * 2; } }
-    else if (this.time > this.nextSheen && !this.morph) this.sheenT = 0;
+    if (this.sheenT >= 0) { this.sheenT += dt / 1.1; if (this.sheenT > 1) this.sheenT = -1; }
+    advanceLight(this);
     for (i = this.rings.length - 1; i >= 0; i--) { this.rings[i].t += dt / this.rings[i].d; if (this.rings[i].t >= 1) this.rings.splice(i, 1); }
     for (i = this.frags.length - 1; i >= 0; i--) {
       var f = this.frags[i]; f.t += dt / f.d; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 160 * dt; f.r += f.vr * dt;
@@ -969,8 +1225,9 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
       m.t += dt / m.dur;
       var t = clamp(m.t, 0, 1), e = easeIO(t);
       this.S = blend(m.from, m.to, e);
+      if (m.fromName==='legend' && m.name==='goat') { this.S.crown=1-easeIO(clamp((t-.22)/.18,0,1)); this.S.horns=easeIO(clamp((t-.4)/.2,0,1)); }
       this.heat = Math.pow(Math.sin(PI * t), 1.6);
-      this.swell = Math.sin(PI * t);
+      this.swell = 0;
       this.morphSheen = t;
       if (this.onStep) this.onStep(t, m.fromName, m.name);
       // old metal flakes off through the middle of the change
@@ -980,7 +1237,7 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
       }
       if (!m.fired && t > .5) { m.fired = true; this.tier = m.name; if (this.onTier) this.onTier(m.name, 0); }
       if (!m.ring && t > .8) { m.ring = true; this.rings.push({ t: 0, d: .9, grow: .3, c: m.to.hi, w: 6, a: .7 }); }
-      if (!m.fin && t > (m.name === 'legend' ? .6 : .8)) { m.fin = true; this.finish(m.name, m.to); }
+      if (!m.fin && t > (m.name === 'legend' ? .6 : m.name==='goat' ? .96 : .8)) { m.fin = true; this.finish(m.name, m.to); }
       if (m.t >= 1) {
         this.S = m.to; this.morph = null; this.heat = 0; this.swell = 0; this.morphSheen = null;
         this.progress = 0; this.progressShown = 0; this.sheenT = 0;
@@ -1019,11 +1276,17 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
     else if (this.sheenT >= 0) { sheenPos = -1.3 + easeIO(this.sheenT) * 2.6; sheenA = .34 + this.energy * .3; }
     var Sd = this.S;
     if (!this.morph && nS && this.progressShown > .6) Sd = tease(this.S, nS, (this.progressShown - .6) / .4, this.time);
+    if (!this.morph && nS && this.progressShown>.6) {
+      var amount = (this.progressShown-.6)/.4;
+      Sd.glow=blend(Sd.glow,nS.glow,amount*.68);
+      Sd.strip=blend(Sd.strip,nS.strip,amount*.42);
+    }
     render(ctx, Sd, {
       tilt: [this.tilt[0] + idleX, this.tilt[1] + idleY], time: this.time, heat: this.heat || 0, energy: this.energy,
       progress: this.morph ? 0 : this.progressShown, nextHi: nS ? nS.hi : null, nextGlow: nS ? nS.glow.c : null,
+      light: this.live && !this.morph && this.sheenT < 0 ? this.light : null,
       sheen: sheenPos, sheenA: sheenA, rings: this.rings, frags: this.frags, k: k * sc, grain: this.grain, still: !this.live,
-      parts: this.parts, fin: fin, crownK: crownK, crownDy: crownDy
+      target:this.morph?ORDER.indexOf(this.morph.name):0,change:this.morph?this.morph.t:0,ascend:this.morph&&this.morph.name==='goat',parts: this.parts, fin: fin, crownK: crownK, crownDy: crownDy
     });
     if (this.dim > .01) { // a miss: the badge goes quiet for a moment
       ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = 'rgba(0,0,0,' + (this.dim * .38).toFixed(3) + ')';
