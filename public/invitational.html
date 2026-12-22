@@ -102,6 +102,8 @@
       <button class="btn ghost" id="share-pic" type="button">Save the picture</button>
       <span class="share-said" id="share-said" role="status"></span>
     </div>
+    <ol class="podium" id="podium" aria-label="Top three" hidden></ol>
+    <p class="podium-note" id="podium-note" hidden>Provisional until certified</p>
     <div class="board" id="board" hidden>
       <div class="board-head" aria-hidden="true"><span class="c-pos">#</span><span class="c-who">Capper</span><span class="c-form">Last 5</span><span class="c-rec">W-L</span><span class="c-picks">Picks</span><span class="c-pts">Points</span></div>
       <ol id="rows"></ol>
@@ -131,7 +133,7 @@
     <div class="tiles">
       <div><h3>Beat the odds</h3><p>Every settled pick scores 100 × (result − the pick's chance). A win at +150 is worth +60. A loss at −200 costs −67. Favourites pay little, underdogs pay more, and anything longer than +900 scores as +900.</p></div>
       <div><h3>Everyone starts at zero</h3><p>BetLab rank, account age and tokens count for nothing here. Up to five ranked picks a day, the same as every player in the app.</p></div>
-      <div><h3>Forty picks to qualify</h3><p>Most total points wins. A capper needs <span id="r-min">40</span> settled picks to place in the final standings. Ties go to points per pick, then wins.</p></div>
+      <div><h3>Forty picks to qualify</h3><p>Most total points wins. A capper needs <span id="r-min">40</span> settled picks to place in the final standings. Ties go to points per pick, then wins.</p><p class="tour-card" id="tour-card" hidden>Reach it and you also earn a <b>founding Tour Card</b>: a seat among the first pros when the BetLab Tour starts, planned for 2027.</p></div>
       <div><h3>What doesn't count</h3><p>Night picks, same-game parlays and voided games aren't counted here. A push scores zero. Open picks are never shown.</p></div>
       <div><h3>Free, by invitation</h3><p>No entry fee, no purchase and no sportsbook account. Nobody has to place a wager to compete. Competitors are adults 21 and over.</p></div>
       <div><h3>For the title</h3><p>The winner is the Founding Invitational Champion, with a permanent badge on their BetLab profile and a feature on BetLab's channels. There is no cash prize.</p></div>
@@ -154,7 +156,7 @@
           <li><b>Corrections and disputes.</b> Standings are recalculated from the app's settled picks, and every published version is kept. A competitor may dispute a result by message to the Organiser until Wed 3 Feb 2027, 12:00 pm ET, before certification. The Organiser's decision after review is final.</li>
           <li><b>Fair play.</b> Only the competitor may make their picks. Sharing an account, using a second account, or trying to exploit a known error gets a competitor removed, and their row comes off the standings.</li>
           <li><b>Withdrawal.</b> A competitor can leave at any time by telling the Organiser. Their row comes off the public standings.</li>
-          <li><b>Recognition.</b> The champion receives the title of Founding Invitational Champion, a permanent badge on their BetLab profile and a feature on BetLab's channels. There is no cash prize.</li>
+          <li><b>Recognition.</b> The champion receives the title of Founding Invitational Champion, a permanent badge on their BetLab profile and a feature on BetLab's channels. Every competitor who qualifies in the certified standings also earns a founding Tour Card, a seat in the Pro field of the BetLab Tour, planned for 2027. A Tour Card has no cash value. There is no cash prize.</li>
           <li><b>Publicity.</b> By accepting, a competitor lets the Organiser show their approved display name, bio, picture, links and tournament results on the website and BetLab's social channels, during and after the event. Nothing else about them is published.</li>
           <li><b>Links.</b> The Organiser approves every link on a competitor's profile. BetLab doesn't sell, endorse or guarantee anyone's picks.</li>
           <li><b>Changes.</b> The Organiser may change these rules only to fix an error or a technical failure, and will post any change on this page with its date.</li>
@@ -197,6 +199,7 @@
   </div>
 </footer>
 
+<script src="/tournament-badges.js?v=1" defer></script>
 <script src="/invitational.js" defer></script>
 </body>
 </html>

@@ -61,6 +61,37 @@
 .card-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .card-links a { min-height: 44px; display: inline-flex; align-items: center; font-family: var(--head); font-weight: 600; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
 
+/* Tournament badges */
+.tbadge { flex: none; display: block; }
+.row .tbadge { width: 58px; height: 58px; margin: -4px 0; }
+.card .tbadge { width: 92px; height: 92px; margin: -6px -8px; }
+
+/* The top three */
+.podium { list-style: none; margin: 0 0 -20px; padding: 0; display: grid; grid-template-columns: 1fr 1.25fr 1fr; align-items: stretch; background: var(--line); gap: 1px; border: 1px solid var(--line); }
+.podium.n1 { grid-template-columns: 1fr; }
+.podium.n2 { grid-template-columns: 1.25fr 1fr; }
+.step { background: #000; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; padding: 18px 12px 22px; min-width: 0; }
+.podium.n3 .p1 { order: 2; } .podium.n3 .p2 { order: 1; } .podium.n3 .p3 { order: 3; }
+/* A tie for first: equal steps, in board order. */
+.podium.level { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.podium.level .step { order: 0; }
+.step.first { background: radial-gradient(90% 75% at 50% 0%, rgba(245, 166, 35, 0.2), #000 72%); }
+.step .tbadge { width: 184px; height: 184px; }
+.podium:not(.level) .p1 .tbadge { width: 256px; height: 256px; }
+.step .avatar { margin-top: -6px; }
+.step-text { display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: 100%; margin-top: 10px; }
+.step-place { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.step.first .step-place { color: var(--gold-text); }
+.step-name { max-width: 100%; font-family: var(--head); font-weight: 700; font-size: 26px; letter-spacing: 0.03em; line-height: 1.05; overflow-wrap: anywhere; }
+.podium:not(.level) .p1 .step-name { font-size: 36px; }
+.step-pts { font-family: var(--mono); font-weight: 700; font-size: 22px; margin-top: 3px; }
+.step.first .step-pts { font-size: 30px; color: var(--gold-text); }
+.step .step-pts.neg { color: var(--muted); }
+.step-rec { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.podium-note { margin: 0 0 -8px; padding-top: 10px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.tour-card { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.tour-card b { color: var(--gold-text); }
+
 /* Share the board */
 .share { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
 .share-label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
@@ -103,6 +134,16 @@
   .row .who-handle { display: none; }
   .row .c-pts { font-size: 17px; }
   .card { padding: 20px 16px; }
+  .row .tbadge { width: 48px; height: 48px; }
+  .step { padding: 12px 6px 14px; }
+  .step .tbadge { width: 108px; height: 108px; }
+  .podium:not(.level) .p1 .tbadge { width: 146px; height: 146px; }
+  .step .avatar { width: 38px; height: 43px; font-size: 18px; }
+  .step-name { font-size: 16px; letter-spacing: 0; }
+  .podium:not(.level) .p1 .step-name { font-size: 21px; }
+  .step .who-handle { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+  .step-pts { font-size: 16px; }
+  .step.first .step-pts { font-size: 20px; }
   .share { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .share-label, .share-x, .share-said { grid-column: 1 / -1; }
   .share .btn { height: 44px; padding: 0 8px; font-size: 14px; }
