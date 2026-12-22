@@ -65,6 +65,17 @@ h1, h2, h3 { margin: 0; font-family: var(--head); font-weight: 700; text-transfo
 .btn[disabled] { opacity: 0.6; cursor: default; }
 .nav .btn { height: 44px; padding: 0 20px; font-size: 17px; font-weight: 700; color: #000000; }
 
+/* Link strip above the header: landing page <-> Invitational */
+.strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 14px; min-height: 44px; padding: 8px 20px; background: var(--gold-deep); border-bottom: 1px solid #3a2a0c; text-decoration: none; text-align: center; font-size: 15px; color: var(--soft); }
+.strip-tag { font-family: var(--head); font-weight: 700; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-text); }
+.strip-go { font-family: var(--head); font-weight: 700; font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); white-space: nowrap; }
+.strip:hover .strip-go, .strip:focus-visible .strip-go { color: var(--gold-text); }
+.nav a.gold { color: var(--gold-text); }
+.promo { background: radial-gradient(70% 120% at 85% 0%, rgba(245, 166, 35, 0.14), transparent 60%); }
+.promo-in { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.promo-in .soft { max-width: 620px; font-size: 20px; }
+.promo-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+
 /* Hero */
 .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 56px; align-items: center; padding-top: 56px; padding-bottom: 96px; }
 .hero-copy { display: flex; flex-direction: column; gap: 28px; }
@@ -260,6 +271,9 @@ h1, h2, h3 { margin: 0; font-family: var(--head); font-weight: 700; text-transfo
   .tiles p { font-size: 15px; }
   .phone { justify-self: center; }
   .nav a:not(.btn) { display: none; }
+  .strip-text { display: none; }
+  .promo-in .soft { font-size: 18px; }
+  .promo-cta .btn { flex: 1 1 100%; }
   .nav .btn { padding: 0 14px; font-size: 15px; }
   .brand svg { width: 34px; height: 34px; }
   .wordmark { font-size: 26px; }
