@@ -108,6 +108,47 @@ async function cardPreview(id, env) {
 // standings aren't open yet. If the app can't be reached, the last good answer
 // is served for up to a day.
 const INVITATIONAL_TTL = 300;
+
+// Where everyone stood on each day (US Eastern), for the chart on a capper's
+// page. One small row per tournament per day, overwritten as the day goes on.
+// Only what the public board showed, and only cappers still on the board are
+// ever sent back out.
+const CREATE_DAYS = `CREATE TABLE IF NOT EXISTS standings_days (
+  event TEXT NOT NULL,
+  day TEXT NOT NULL,
+  rows TEXT NOT NULL,
+  PRIMARY KEY (event, day)
+)`;
+async function saveDay(data, env) {
+  if (!env.DB || data.final || data.league.phase === 'upcoming' || !data.league.code || !data.standings.some((r) => r.picks > 0)) return;
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  const rows = JSON.stringify(Object.fromEntries(data.standings.map((r) => [r.user_id, [r.place, r.score, r.wins, r.losses]])));
+  try {
+    await env.DB.batch([
+      env.DB.prepare(CREATE_DAYS),
+      env.DB.prepare('INSERT INTO standings_days (event, day, rows) VALUES (?1, ?2, ?3) ON CONFLICT(event, day) DO UPDATE SET rows = excluded.rows').bind(data.league.code, day, rows),
+    ]);
+  } catch (e) { console.error('standings_days not saved:', e && e.message); }
+}
+
+// The standings as data, or null when there are none to show.
+async function currentStandings(env, ctx) {
+  const res = await invitational(null, env, ctx);
+  return res.ok ? res.json() : null;
+}
+
+async function history(env, ctx) {
+  const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' };
+  const data = await currentStandings(env, ctx);
+  if (!data || !env.DB) return new Response(JSON.stringify({ days: [] }), { headers });
+  let saved = [];
+  try {
+    saved = (await env.DB.prepare('SELECT day, rows FROM standings_days WHERE event = ?1 ORDER BY day LIMIT 400').bind(data.league.code).all()).results || [];
+  } catch (e) { /* nothing saved yet */ }
+  const here = new Set(data.standings.map((r) => r.user_id));
+  const days = saved.map((d) => ({ day: d.day, rows: Object.fromEntries(Object.entries(JSON.parse(d.rows)).filter(([id]) => here.has(id))) }));
+  return new Response(JSON.stringify({ days }), { headers });
+}
 async function invitational(request, env, ctx) {
   const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=60, s-maxage=${INVITATIONAL_TTL}` };
   if (!env.BASE44_APP_ID) return new Response(JSON.stringify({ error: 'not_open' }), { status: 404, headers });
@@ -130,6 +171,7 @@ async function invitational(request, env, ctx) {
     if (!data || !data.league || !Array.isArray(data.standings)) throw new Error('unexpected answer');
     const body = JSON.stringify(data);
     const save = Promise.all([
+      saveDay(data, env),
       cache.put(freshKey, new Response(body, { headers })),
       cache.put(lastKey, new Response(body, { headers: { ...headers, 'Cache-Control': 'public, max-age=86400' } })),
     ]);
@@ -140,6 +182,31 @@ async function invitational(request, env, ctx) {
     if (last) return new Response(last.body, { headers: { ...headers, 'Cache-Control': 'public, max-age=60' } });
     return new Response(JSON.stringify({ error: 'unavailable' }), { status: 503, headers: { ...headers, 'Cache-Control': 'no-store' } });
   }
+}
+
+// One capper's page: betlab.us/invitational/<name>-<last six of their id>. The
+// page is public/invitational-capper.html; this fills in the tags chats and X
+// read, so a shared link says who it is and where they stand.
+const CAPPER = /^\/invitational\/(?:[a-z0-9-]*-)?([A-Za-z0-9_]{6})\/?$/;
+const ordinal = (n) => { const t = n % 100; return `${n}${t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`; };
+async function capperPage(url, key, env, ctx) {
+  const page = await env.ASSETS.fetch(new Request(new URL('/invitational-capper', url)));
+  let html = await page.text();
+  let data = null;
+  try { data = await currentStandings(env, ctx); } catch (e) { /* the page asks again itself */ }
+  const r = data && data.standings.find((x) => String(x.user_id).slice(-6) === key);
+  if (data && !r) return Response.redirect(new URL('/invitational', url).href, 302);
+  if (r) {
+    const title = `${r.name} · The BetLab Founding Invitational`;
+    const stand = r.picks > 0 ? `${ordinal(r.place)} of ${data.standings.length}. ${r.wins}-${r.losses}, ${data.league.start_points ? Math.round(r.score).toLocaleString('en-US') : `${r.score > 0 ? '+' : r.score < 0 ? '−' : ''}${Math.abs(r.score)}`} points. ` : '';
+    const description = `${stand}Invited capper. Every pick scored against the odds, in public.`;
+    html = html.replace(/<!--meta-->[\s\S]*?<!--\/meta-->/, () => `<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="https://betlab.us${esc(url.pathname)}">`);
+  }
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' } });
 }
 
 async function cardPage(id, env) {
@@ -184,6 +251,14 @@ export default {
     if (url.pathname === '/api/invitational') {
       if (request.method !== 'GET' && request.method !== 'HEAD') return reply({ ok: false, error: 'method_not_allowed' }, 405);
       return invitational(request, env, ctx);
+    }
+    if (url.pathname === '/api/invitational/history') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return reply({ ok: false, error: 'method_not_allowed' }, 405);
+      return history(env, ctx);
+    }
+    const capper = CAPPER.exec(url.pathname);
+    if (capper && url.hostname !== 'www.betlab.us' && (request.method === 'GET' || request.method === 'HEAD')) {
+      return capperPage(url, capper[1], env, ctx);
     }
     if (url.pathname === '/api/subscribe') {
       if (request.method !== 'POST') {

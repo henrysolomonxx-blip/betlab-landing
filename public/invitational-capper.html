@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--meta--><title>The BetLab Founding Invitational</title>
+<meta name="description" content="One of the invited cappers in the BetLab Founding Invitational. Every pick scored against the odds, in public.">
+<meta property="og:title" content="The BetLab Founding Invitational">
+<meta property="og:url" content="https://betlab.us/invitational"><!--/meta-->
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BetLab">
+<meta property="og:image" content="https://betlab.us/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/invitational.css">
+</head>
+<body class="inv" data-page="capper">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 100 100">
+    <polygon points="50,3 90.7,26.5 90.7,73.5 50,97 9.3,73.5 9.3,26.5" fill="#1a1005"/>
+    <polygon points="50,7 87.2,28.5 81.2,32 50,14" fill="#ffd75e"/>
+    <polygon points="87.2,28.5 87.2,71.5 81.2,68 81.2,32" fill="#f5a623"/>
+    <polygon points="87.2,71.5 50,93 50,86 81.2,68" fill="#b9760f"/>
+    <polygon points="50,93 12.8,71.5 18.8,68 50,86" fill="#8a5408"/>
+    <polygon points="12.8,71.5 12.8,28.5 18.8,32 18.8,68" fill="#d9941a"/>
+    <polygon points="12.8,28.5 50,7 50,14 18.8,32" fill="#ffe58a"/>
+    <polygon points="50,14 81.2,32 81.2,68 50,86 18.8,68 18.8,32" fill="#120b03"/>
+    <polygon points="41,24 50,24 50,28 41,28" fill="#ffe58a"/>
+    <polygon points="50,24 59,24 59,28 50,28" fill="#f5a623"/>
+    <polygon points="45,28 50,28 50,74 34,74 30,68 45,39" fill="#ffd75e"/>
+    <polygon points="50,28 55,28 55,39 70,68 66,74 50,74" fill="#d9941a"/>
+    <polygon points="50,58 44,52 44,48 50,54 56,48 56,52" fill="#120b03"/>
+    <polygon points="50,70 39,61 39,57 50,66 61,57 61,61" fill="#120b03"/>
+  </symbol>
+  <symbol id="logo-small" viewBox="0 0 100 100">
+    <polygon points="50,3 90.7,26.5 90.7,73.5 50,97 9.3,73.5 9.3,26.5" fill="#f5a623"/>
+    <polygon points="50,14 81.2,32 81.2,68 50,86 18.8,68 18.8,32" fill="#120b03"/>
+    <polygon points="41,24 59,24 59,28 55,28 55,39 70,68 66,74 34,74 30,68 45,39 45,28 41,28" fill="#ffd75e"/>
+    <polygon points="50,58 44,52 44,48 50,54 56,48 56,52" fill="#120b03"/>
+    <polygon points="50,70 39,61 39,57 50,66 61,57 61,61" fill="#120b03"/>
+  </symbol>
+</svg>
+
+
+<a class="strip" href="/">
+  <span class="strip-tag">Played on BetLab</span>
+  <span class="strip-text">Pick real games at real odds. Free.</span>
+  <span class="strip-go">What is BetLab? <span aria-hidden="true">&rarr;</span></span>
+</a>
+
+<div class="top-bar">
+<header class="wrap top">
+  <a class="brand" href="/" aria-label="BetLab home">
+    <svg aria-hidden="true"><use href="#logo"/></svg>
+    <span class="wordmark">BET<span class="gold">LAB</span></span>
+  </a>
+  <nav class="nav" aria-label="Page">
+    <a class="nav-link" href="/invitational#standings">Standings</a>
+    <a class="nav-link" href="/invitational#cappers">The cappers</a>
+    <a class="nav-link" href="/invitational#rules">Rules</a>
+    <a class="nav-link gold" href="/">What is BetLab?</a>
+    <a class="btn" data-join href="/#join">Get early access</a>
+  </nav>
+</header>
+</div>
+
+<main>
+<section class="wrap section capper" id="capper">
+  <a class="back" href="/invitational#standings"><span aria-hidden="true">&larr;</span> The board</a>
+  <p class="soft" id="updated" role="status">Loading.</p>
+  <div class="capper-top" id="capper-top" hidden></div>
+</section>
+<section class="band alt" id="days" hidden>
+  <div class="wrap section">
+    <div class="head"><div class="eyebrow">Day by day</div><h2 class="h2">The climb</h2></div>
+    <div class="chart" id="chart"></div>
+    <p class="soft" id="chart-none" hidden>The chart starts once there are two days of results.</p>
+    <details class="day-table" id="day-table"><summary>Every day as a table</summary><table><thead><tr><th>Day</th><th>Place</th><th>Record</th><th>Points</th></tr></thead><tbody id="day-rows"></tbody></table></details>
+  </div>
+</section>
+<nav class="wrap section capper-next" id="capper-next" aria-label="Next on the board" hidden></nav>
+</main>
+
+<footer class="band">
+  <div class="wrap foot">
+    <div class="foot-copy">
+      <span class="wordmark">BET<span class="gold">LAB</span></span>
+      <p>BetLab is not a sportsbook and takes no wagers. Not affiliated with any sportsbook or league. For adults 21 and over. Gambling problem? Call 1-800-GAMBLER.</p>
+      <p>© 2026 BetLab</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:henrysolomon@betlab.us">Contact</a>
+      <a href="https://app.betlab.us">Open the app</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="/tournament-badges.js?v=1" defer></script>
+<script src="/tournament-live.js" defer></script>
+<script src="/invitational.js" defer></script>
+</body>
+</html>
