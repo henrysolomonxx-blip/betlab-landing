@@ -28,6 +28,9 @@
   // number: 2,640. A board without starting points was scored from zero: +140.
   let startPts = 0;
   const pts = (n) => (startPts ? Math.round(n).toLocaleString('en-US') : signed(n));
+  // No settled pick yet: nothing to show, rather than the starting points,
+  // which could be the highest number on the board.
+  const scoreOf = (r) => (startPts && !r.picks ? '–' : pts(r.score));
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const dayWords = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? `${MONTHS[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}` : '');
   const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
@@ -89,7 +92,7 @@
       text.append(el('span', 'step-place', design === 'champion' ? 'Champion' : `${tied ? 'Tied ' : ''}${ordinal(r.place)}`), el('span', 'step-name', r.name));
       const h = handleOf(who.x);
       if (h) { const a = el('a', 'who-handle', `@${h}`); a.href = `https://x.com/${h}`; a.rel = 'noopener nofollow'; a.target = '_blank'; text.append(a); }
-      text.append(el('span', `step-pts${r.score < 0 ? ' neg' : ''}`, pts(r.score)), el('span', 'step-rec', `${r.wins}-${r.losses}`));
+      text.append(el('span', `step-pts${r.score < 0 ? ' neg' : ''}`, scoreOf(r)), el('span', 'step-rec', `${r.wins}-${r.losses}`));
       step.append(text); box.append(step);
       stopPodium.push(TB.live(canvas, design, Math.round(size * DPR)));
     });
@@ -141,7 +144,7 @@
       const form = el('span', 'c-form'); form.setAttribute('aria-label', `Last ${r.form?.length || 0}: ${(r.form || []).join(' ')}`);
       for (const f of (r.form || []).slice(0, 5).reverse()) form.append(el('i', `dot ${f === 'W' ? 'w' : f === 'L' ? 'l' : ''}`));
       const picks = el('span', 'c-picks', String(r.picks)); if (min && !r.qualified) picks.append(el('small', '', `/${min}`));
-      li.append(pos, whoBox, form, el('span', 'c-rec', `${r.wins}-${r.losses}`), picks, el('span', `c-pts ${r.score < 0 ? 'neg' : 'pos'}`, pts(r.score)));
+      li.append(pos, whoBox, form, el('span', 'c-rec', `${r.wins}-${r.losses}`), picks, el('span', `c-pts ${r.score < 0 ? 'neg' : 'pos'}`, scoreOf(r)));
       rows.append(li);
     }
     $('board').hidden = data.standings.length === 0;
@@ -183,7 +186,7 @@
       if (Array.isArray(who.sports) && who.sports.length) { const chips = el('div', 'chips'); for (const s of who.sports.slice(0, 5)) chips.append(el('span', 'chip', String(s).slice(0, 16))); card.append(chips); }
       const stats = el('div', 'card-stats');
       const stat = (v, l) => { const d = el('div'); d.append(el('b', '', v), el('span', '', l)); return d; };
-      stats.append(stat(r ? `#${r.place}` : '–', 'Place'), stat(r ? pts(r.score) : '–', 'Points'), stat(r?.tier || '–', 'BetLab rank'));
+      stats.append(stat(r ? `#${r.place}` : '–', 'Place'), stat(r ? scoreOf(r) : '–', 'Points'), stat(r?.tier || '–', 'BetLab rank'));
       card.append(stats);
       const links = el('div', 'card-links');
       if (/^[A-Za-z0-9_-]{6,64}$/.test(id)) { const a = el('a', '', 'BetLab card'); a.href = `/c/${id}`; links.append(a); }
@@ -228,7 +231,7 @@
     if (today > l.ends_day) return 'Last results coming in';
     return `Day ${daysBetween(l.starts_day, today) + 1} of ${daysBetween(l.starts_day, l.ends_day) + 1}`;
   }
-  const line = (r, roster) => `${r.place}. ${tagOf(r, roster[r.user_id])} ${pts(r.score)} (${r.wins}-${r.losses})`;
+  const line = (r, roster) => `${r.place}. ${tagOf(r, roster[r.user_id])} ${scoreOf(r)} (${r.wins}-${r.losses})`;
   function boardText(data, roster) {
     // X counts any link as 23 characters; keep the post inside 280.
     const build = (n) => `The BetLab Founding Invitational\n${stage(data)}\n\n${data.standings.slice(0, n).map((r) => line(r, roster)).join('\n')}\n\nEvery pick scored against the odds, in public.\n${PAGE}`;
@@ -244,7 +247,7 @@
     return posts.map((p, i) => `${i + 1}/${posts.length}\n${p}`).join('\n\n— — —\n\n');
   }
   function capperText(r, who, data, field) {
-    return `${tagOf(r, who)} is #${r.place} of ${field} in the BetLab Founding Invitational.\n\n${r.wins}-${r.losses} · ${pts(r.score)} points · ${stage(data)}\n\nInvite only. Every pick scored against the odds, in public.\n${PAGE}`;
+    return `${tagOf(r, who)} is #${r.place} of ${field} in the BetLab Founding Invitational.\n\n${r.wins}-${r.losses} · ${scoreOf(r)} points · ${stage(data)}\n\nInvite only. Every pick scored against the odds, in public.\n${PAGE}`;
   }
 
   // The pictures: 1200 x 675, the size X shows without cropping.
@@ -276,7 +279,7 @@
       g.fillStyle = lead ? '#f5b53a' : '#f2f2f3'; g.font = `700 38px ${HEAD}`; g.fillText(String(r.place), 72, y + 36);
       g.fillStyle = '#f2f2f3'; g.font = `700 34px ${HEAD}`; g.fillText(fit(g, tagOf(r, roster[r.user_id]).toUpperCase(), 600), 136, y + 35);
       g.textAlign = 'right'; g.fillStyle = '#c9c9d1'; g.font = `500 22px ${MONO}`; g.fillText(`${r.wins}-${r.losses}`, 940, y + 33);
-      g.fillStyle = lead ? '#f5b53a' : r.score < 0 ? '#a3a3ad' : '#f2f2f3'; g.font = `700 30px ${MONO}`; g.fillText(pts(r.score), 1128, y + 35); g.textAlign = 'left';
+      g.fillStyle = lead ? '#f5b53a' : r.score < 0 ? '#a3a3ad' : '#f2f2f3'; g.font = `700 30px ${MONO}`; g.fillText(scoreOf(r), 1128, y + 35); g.textAlign = 'left';
     });
     if (data.standings.length > rows.length) { g.fillStyle = '#a3a3ad'; g.font = `500 20px ${BODY}`; g.fillText(`and ${data.standings.length - rows.length} more on the full board`, 72, top + rows.length * h + 24); }
     return c;
@@ -287,7 +290,7 @@
     g.fillStyle = '#f2f2f3'; let size = 150; do { g.font = `700 ${size}px ${HEAD}`; size -= 6; } while (g.measureText(String(r.name).toUpperCase()).width > 1080 && size > 60);
     g.fillText(String(r.name).toUpperCase(), 52, 310);
     const h = handleOf(who && who.x); if (h) { g.fillStyle = '#f5b53a'; g.font = `500 28px ${MONO}`; g.fillText(`@${h}`, 56, 358); }
-    const cells = [[`#${r.place}`, 'PLACE'], [pts(r.score), 'POINTS'], [`${r.wins}-${r.losses}`, 'RECORD'], [stage(data).replace(/^Day /, 'DAY ').toUpperCase(), 'THE INVITATIONAL']];
+    const cells = [[`#${r.place}`, 'PLACE'], [scoreOf(r), 'POINTS'], [`${r.wins}-${r.losses}`, 'RECORD'], [stage(data).replace(/^Day /, 'DAY ').toUpperCase(), 'THE INVITATIONAL']];
     cells.forEach(([v, l], i) => {
       const x = 56 + i * 272; g.strokeStyle = '#3a2a0c'; g.lineWidth = 1; g.strokeRect(x, 410, 256, 138);
       g.fillStyle = i === 0 ? '#f5b53a' : '#f2f2f3'; g.font = `700 ${i === 3 ? 40 : 60}px ${HEAD}`; g.fillText(fit(g, v, 224), x + 18, 488);
