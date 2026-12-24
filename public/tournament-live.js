@@ -86,7 +86,7 @@
   // ---- place by day ---------------------------------------------------------
   // points: [{ label, place, score }], oldest first. One line, first place on
   // top. Hover, touch or the arrow keys read out a day.
-  function chart(box, points, field, words) {
+  function chart(box, points, field, words, score) {
     const ns = 'http://www.w3.org/2000/svg';
     const s = (tag, attrs, text) => { const n = document.createElementNS(ns, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; };
     let at = -1;
@@ -113,7 +113,7 @@
         for (const n of [cross, dot]) n.setAttribute('visibility', on ? 'visible' : 'hidden');
         if (!on) return;
         const p = points[i]; cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(p.place));
-        tip.textContent = ''; tip.append(el('b', '', words(p.place)), el('span', '', `${p.label} · ${p.score > 0 ? '+' : p.score < 0 ? '−' : ''}${Math.abs(p.score)} points`));
+        tip.textContent = ''; tip.append(el('b', '', words(p.place)), el('span', '', `${p.label} · ${score(p.score)} points`));
         tip.style.left = `${Math.min(Math.max(x(i) - tip.offsetWidth / 2, 0), W - tip.offsetWidth)}px`;
         tip.style.top = `${y(p.place) > H / 2 ? 0 : H - B - tip.offsetHeight}px`;
       };

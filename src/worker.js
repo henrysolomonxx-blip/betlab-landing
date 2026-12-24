@@ -198,7 +198,7 @@ async function capperPage(url, key, env, ctx) {
   if (data && !r) return Response.redirect(new URL('/invitational', url).href, 302);
   if (r) {
     const title = `${r.name} · The BetLab Founding Invitational`;
-    const stand = r.picks > 0 ? `${ordinal(r.place)} of ${data.standings.length}. ${r.wins}-${r.losses}, ${r.score > 0 ? '+' : r.score < 0 ? '−' : ''}${Math.abs(r.score)} points. ` : '';
+    const stand = r.picks > 0 ? `${ordinal(r.place)} of ${data.standings.length}. ${r.wins}-${r.losses}, ${data.league.start_points ? Math.round(r.score).toLocaleString('en-US') : `${r.score > 0 ? '+' : r.score < 0 ? '−' : ''}${Math.abs(r.score)}`} points. ` : '';
     const description = `${stand}Invited capper. Every pick scored against the odds, in public.`;
     html = html.replace(/<!--meta-->[\s\S]*?<!--\/meta-->/, () => `<title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
