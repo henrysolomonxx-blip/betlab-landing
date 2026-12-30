@@ -899,12 +899,19 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
     var i = st.light.facet, f = Math.sin(PI * ph);
     star(ctx, JEWELS[i][0], JEWELS[i][1], 10 * f, WHITE, f);
   }
-  function drawEyes(ctx, S, st) { // the skull's eyes burn (GOAT)
+  // The skull's eyes glow (GOAT): one slow breath, never quite out (Chef, 30 Dec
+  // 2026: "a slow glow not a blinking light look"). It runs on st.clock, real
+  // seconds, because st.time runs at double speed while a badge rests. In the
+  // rank-up the eyes light up slowly once the horns are on.
+  var EYE_BREATH = 6, EYE_START = .7; // seconds; a live badge starts as bright as a still one
+  function drawEyes(ctx, S, st) {
     if (S.fx.eyes < .5 || S.horns < .95) return;
+    var breath = .5 - .5 * Math.cos((st.clock || 0) * PI * 2 / EYE_BREATH), r = st.still ? 14 : 16 + 10 * breath;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha *= clamp((S.fx.eyes - .64) / .36, 0, 1) * (st.still ? 1 : .6 + .4 * breath);
     for (var i = 0; i < 2; i++) {
-      var x = i ? 300.9 : 211.1, y = 107.7, r = (st.still ? 14 : 17 + 10 * Math.sin(st.time * 3.2) + 2 * Math.sin(st.time * 9 + i));
-      var g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,240,170,.95)'); g.addColorStop(.35, 'rgba(255,150,20,.6)'); g.addColorStop(1, 'rgba(255,92,0,0)'); g.addColorStop(1, 'rgba(255,90,0,0)');
+      var x = i ? 300.9 : 211.1, y = 107.7;
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,240,170,.95)'); g.addColorStop(.35, 'rgba(255,150,20,.6)'); g.addColorStop(1, 'rgba(255,92,0,0)');
       ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     ctx.restore();
@@ -1115,7 +1122,7 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
     this.S = SPEC[this.tier];
     this.tilt = [0, 0]; this.tiltTarget = [0, 0];
     this.progress = opts.progress || 0; this.progressShown = this.progress;
-    this.live = opts.live !== false; this.time = 0; this.last = 0; this.vis = true;
+    this.live = opts.live !== false; this.time = 0; this.clock = EYE_START; this.last = 0; this.vis = true;
     this.morph = null; this.queue = [];
     this.rings = []; this.frags = []; this.parts = []; this.fin = null; this.full = !!opts.full;
     this.energy = 0; this.punch = 0; this.dim = 0;
@@ -1169,7 +1176,7 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
     if (this.dead) return;
     if (!this.canvas.isConnected) { this.destroy(); if (this.onGone) this.onGone(); return; }
     if (!this.last) this.last = ts;
-    var dt = Math.min(.05, (ts - this.last) / 1000);
+    var real = (ts - this.last) / 1000, dt = Math.min(.05, real);
     // a badge nobody is touching redraws at a fraction of the rate; more badges on the page, lower the rate
     var busy = this.morph || this.punch > 0 || this.dim > 0 || this.rings.length || this.frags.length || Math.abs(this.tiltTarget[0]) + Math.abs(this.tiltTarget[1]) > .01 || Math.abs(this.tilt[0]) + Math.abs(this.tilt[1]) > .01 || Math.abs(this.progress - this.progressShown) > .002 || this.sheenT >= 0 || this.fin || this.full;
     this.tick = (this.tick || 0) + 1;
@@ -1177,7 +1184,7 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
     if (busy || this.tick % every === 0) {
       this.last = ts;
       if (this.tick % 60 === 0) this.resize();
-      if (this.vis && !(root.document && root.document.hidden)) { this.step(busy ? dt : Math.min(.12, dt * every)); this.paint(); }
+      if (this.vis && !(root.document && root.document.hidden)) { this.clock += Math.min(.5, real); this.step(busy ? dt : Math.min(.12, dt * every)); this.paint(); }
     }
     root.requestAnimationFrame(this._raf);
   };
@@ -1226,6 +1233,7 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
       var t = clamp(m.t, 0, 1), e = easeIO(t);
       this.S = blend(m.from, m.to, e);
       if (m.fromName==='legend' && m.name==='goat') { this.S.crown=1-easeIO(clamp((t-.22)/.18,0,1)); this.S.horns=easeIO(clamp((t-.4)/.2,0,1)); }
+      if (this.S.horns < .95) this.clock = 0; // no eyes yet: their breath starts with them
       this.heat = Math.pow(Math.sin(PI * t), 1.6);
       this.swell = 0;
       this.morphSheen = t;
@@ -1282,7 +1290,7 @@ window.BADGE_SPR={"crown": {"x": 188, "y": 26, "w": 138, "h": 108, "src": "data:
       Sd.strip=blend(Sd.strip,nS.strip,amount*.42);
     }
     render(ctx, Sd, {
-      tilt: [this.tilt[0] + idleX, this.tilt[1] + idleY], time: this.time, heat: this.heat || 0, energy: this.energy,
+      tilt: [this.tilt[0] + idleX, this.tilt[1] + idleY], time: this.time, clock: this.clock, heat: this.heat || 0, energy: this.energy,
       progress: this.morph ? 0 : this.progressShown, nextHi: nS ? nS.hi : null, nextGlow: nS ? nS.glow.c : null,
       light: this.live && !this.morph && this.sheenT < 0 ? this.light : null,
       sheen: sheenPos, sheenA: sheenA, rings: this.rings, frags: this.frags, k: k * sc, grain: this.grain, still: !this.live,
